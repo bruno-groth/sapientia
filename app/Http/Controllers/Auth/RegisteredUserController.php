@@ -48,7 +48,7 @@ class RegisteredUserController extends Controller
         ]);
 
         // Assign default role
-        $user->assignRole('operador');
+        $user->assignRole('member');
 
         event(new Registered($user));
 

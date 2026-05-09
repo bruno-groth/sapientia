@@ -77,28 +77,6 @@ services:
         depends_on:
             - laravel.test
 
-    cubejs:
-        image: 'cubejs/cube:v0.36'
-        ports:
-            - '${FORWARD_CUBEJS_PORT:-4000}:4000'
-        environment:
-            CUBEJS_DB_TYPE: mysql
-            CUBEJS_DB_HOST: mysql
-            CUBEJS_DB_PORT: 3306
-            CUBEJS_DB_NAME: '${DB_DATABASE}'
-            CUBEJS_DB_USER: '${DB_USERNAME}'
-            CUBEJS_DB_PASS: '${DB_PASSWORD}'
-            CUBEJS_API_SECRET: '${CUBEJS_API_SECRET}'
-            CUBEJS_DEV_MODE: '${CUBEJS_DEV_MODE:-true}'
-            CUBEJS_SCHEMA_PATH: model
-            CUBEJS_TELEMETRY: 'false'
-            CUBEJS_CORS_ALLOWED_ORIGINS: '${CUBEJS_CORS_ALLOWED_ORIGINS:-*}'
-        volumes:
-            - './cube:/cube/conf'
-        networks:
-            - sail
-        depends_on:
-            - mysql
 networks:
     sail:
         driver: bridge

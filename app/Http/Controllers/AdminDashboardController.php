@@ -41,8 +41,11 @@ class AdminDashboardController extends Controller
         ];
 
         return Inertia::render('Admin/Dashboard', [
-            'tenants' => $tenants,
-            'stats'   => $stats,
+            'tenants'          => $tenants,
+            'stats'            => $stats,
+            'planDistribution' => Tenant::selectRaw('plan, count(*) as total')
+                ->groupBy('plan')
+                ->pluck('total', 'plan'),
         ]);
     }
 }

@@ -26,10 +26,8 @@ class RolesAndPermissionsSeeder extends Seeder
         // Example:
         // ─────────────────────────────────────────────────────────────────
         $permissions = [
-            // 'view-posts'   => 'View posts',
-            // 'edit-posts'   => 'Edit posts',
-            // 'delete-posts' => 'Delete posts',
-            // 'manage-users' => 'Manage users',
+            'manage-users'   => 'Manage workspace users',
+            'manage-tenants' => 'Manage tenants (SaaS admin)',
         ];
 
         foreach ($permissions as $name => $description) {
@@ -42,8 +40,9 @@ class RolesAndPermissionsSeeder extends Seeder
         // ─────────────────────────────────────────────────────────────────
         $roles = [
             'super-admin' => 'SaaS owner — bypasses all permission checks',
-            // 'admin'  => 'Tenant administrator',
-            // 'member' => 'Regular member',
+            'admin'       => 'Workspace administrator',
+            'member'      => 'Regular member',
+            'viewer'      => 'Read-only access',
         ];
 
         foreach ($roles as $name => $description) {
@@ -55,8 +54,8 @@ class RolesAndPermissionsSeeder extends Seeder
         // super-admin gets all permissions automatically via Gate::before.
         // ─────────────────────────────────────────────────────────────────
 
-        // $admin = Role::findByName('admin');
-        // $admin->syncPermissions(['view-posts', 'edit-posts', 'delete-posts', 'manage-users']);
+        $admin = Role::findByName('admin');
+        $admin->syncPermissions(['manage-users']);
 
         // $member = Role::findByName('member');
         // $member->syncPermissions(['view-posts', 'edit-posts']);

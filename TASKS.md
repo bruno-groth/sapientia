@@ -11,14 +11,14 @@
 
 > Objetivo: ter o projeto rodando localmente com o banco configurado, containers ativos e a base de multitenancy funcionando.
 
-- [ ] **0.1** Criar `.env` a partir do `.env.example` e configurar variáveis (DB, Redis, APP_URL, tenant domain)
-- [ ] **0.2** Iniciar containers Docker via Sail (`./vendor/bin/sail up -d`) e verificar saúde dos serviços
-- [ ] **0.3** Executar migrations base (`./vendor/bin/sail artisan migrate`)
-- [ ] **0.4** Executar seeders (`./vendor/bin/sail artisan db:seed`) — roles, permissões, tenant e usuário demo
+- [x] **0.1** Criar `.env` a partir do `.env.example` e configurar variáveis (DB, Redis, APP_URL, tenant domain)
+- [x] **0.2** Iniciar containers Docker via Sail (`./vendor/bin/sail up -d`) e verificar saúde dos serviços
+- [x] **0.3** Executar migrations base (`./vendor/bin/sail artisan migrate`)
+- [x] **0.4** Executar seeders (`./vendor/bin/sail artisan db:seed`) — roles, permissões, tenant e usuário demo
 - [ ] **0.5** Verificar acesso à aplicação no browser e login com usuário demo
 - [ ] **0.6** Verificar Horizon em `/horizon` e Redis conectado
-- [ ] **0.7** Remover o model/migration/policy `Post` de exemplo (não faz parte do domínio)
-- [ ] **0.8** Atualizar `DatabaseSeeder` para criar tenant Sapientia demo com usuário admin
+- [x] **0.7** Remover o model/migration/policy `Post` de exemplo (não faz parte do domínio)
+- [x] **0.8** Atualizar `DatabaseSeeder` para criar tenant Sapientia demo com usuário admin
 
 ---
 
@@ -28,32 +28,32 @@
 
 ### 1.1 — Data Model
 
-- [ ] **1.1.1** Migration + Model `Domain` (`name`, `description`, `color`, `icon`, `priority`, `is_active`, `tenant_id`, `softDeletes`)
-- [ ] **1.1.2** Migration + Model `Subdomain` (`domain_id`, `name`, `description`, `order`, `tenant_id`, `softDeletes`)
-- [ ] **1.1.3** Migration + Model `Topic` (`subdomain_id`, `name`, `description`, `order`, `is_skipped`, `tenant_id`, `softDeletes`)
-- [ ] **1.1.4** Migration + Model `Concept` (`topic_id`, `name`, `description`, `difficulty`, `weight`, `order`, `is_skipped`, `tenant_id`, `softDeletes`)
-- [ ] **1.1.5** Factories e Seeders com dados demo (ex: Domain "Filosofia" com subdomains/topics/concepts)
-- [ ] **1.1.6** Feature tests: verificar isolamento de tenant em todos os 4 models
+- [x] **1.1.1** Migration + Model `Domain` (`name`, `description`, `color`, `icon`, `priority`, `is_active`, `tenant_id`, `softDeletes`)
+- [x] **1.1.2** Migration + Model `Subdomain` (`domain_id`, `name`, `description`, `order`, `tenant_id`, `softDeletes`)
+- [x] **1.1.3** Migration + Model `Topic` (`subdomain_id`, `name`, `description`, `order`, `is_skipped`, `tenant_id`, `softDeletes`)
+- [x] **1.1.4** Migration + Model `Concept` (`topic_id`, `name`, `description`, `difficulty`, `weight`, `order`, `is_skipped`, `tenant_id`, `softDeletes`)
+- [x] **1.1.5** Factories e Seeders com dados demo (ex: Domain "Filosofia" com subdomains/topics/concepts)
+- [x] **1.1.6** Feature tests: verificar isolamento de tenant em todos os 4 models
 
 ### 1.2 — Backend CRUD
 
-- [ ] **1.2.1** `DomainController` (resource) + `StoreDomainRequest` + `UpdateDomainRequest` + `DomainPolicy`
-- [ ] **1.2.2** `SubdomainController` (resource) + requests + `SubdomainPolicy`
-- [ ] **1.2.3** `TopicController` (resource) + requests + `TopicPolicy`
-- [ ] **1.2.4** `ConceptController` (resource) + requests + `ConceptPolicy`
-- [ ] **1.2.5** Rotas em `routes/web.php` (aninhadas onde fizer sentido)
-- [ ] **1.2.6** Feature tests para cada controller (CRUD + autorização por role)
+- [x] **1.2.1** `DomainController` (resource) + `StoreDomainRequest` + `UpdateDomainRequest` + `DomainPolicy`
+- [x] **1.2.2** `SubdomainController` (resource) + requests + `SubdomainPolicy`
+- [x] **1.2.3** `TopicController` (resource) + requests + `TopicPolicy`
+- [x] **1.2.4** `ConceptController` (resource) + requests + `ConceptPolicy`
+- [x] **1.2.5** Rotas em `routes/web.php` (aninhadas onde fizer sentido)
+- [x] **1.2.6** Feature tests para cada controller (CRUD + autorização por role)
 
 ### 1.3 — Frontend
 
-- [ ] **1.3.1** Layout base `AuthenticatedLayout.vue` com sidebar (Dashboard, Calendário, Biblioteca, Notas, Progresso, Temas, Análises, Configurações)
+- [x] **1.3.1** Layout base `AuthenticatedLayout.vue` com sidebar (nav atualizada para Conhecimento)
 - [ ] **1.3.2** Componentes UI base: `Button.vue`, `Input.vue`, `Card.vue`, `Badge.vue`, `Modal.vue`
-- [ ] **1.3.3** Página `Knowledge/Domains/Index.vue` — lista de domains com progresso
-- [ ] **1.3.4** Página `Knowledge/Domains/Show.vue` — detalhe de domain com subdomains em árvore
-- [ ] **1.3.5** Página `Knowledge/Domains/Create.vue` / `Edit.vue` — formulário de domain (cor, ícone, prioridade)
+- [x] **1.3.3** Página `Knowledge/Domains/Index.vue` — lista de domains com progresso
+- [x] **1.3.4** Página `Knowledge/Domains/Show.vue` — detalhe de domain com subdomains em árvore
+- [x] **1.3.5** Página `Knowledge/Domains/Create.vue` / `Edit.vue` — formulário de domain (cor, ícone, prioridade)
 - [ ] **1.3.6** Componente `KnowledgeTree.vue` — árvore navegável Domain → Subdomain → Topic → Concept
-- [ ] **1.3.7** CRUD de Subdomain, Topic e Concept (forms inline ou modais dentro da árvore)
-- [ ] **1.3.8** Toggle `is_skipped` em Topics e Concepts diretamente na árvore
+- [x] **1.3.7** CRUD de Subdomain, Topic e Concept (forms inline dentro da árvore — Show.vue)
+- [x] **1.3.8** Toggle `is_skipped` em Topics e Concepts diretamente na árvore
 
 ---
 

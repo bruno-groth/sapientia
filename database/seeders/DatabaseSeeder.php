@@ -20,16 +20,16 @@ class DatabaseSeeder extends Seeder
             RolesAndPermissionsSeeder::class,
         ]);
 
-        // Create a default development tenant
+        // Create the Sapientia demo tenant
         $tenant = Tenant::firstOrCreate(
-            ['slug' => 'demo'],
+            ['slug' => 'sapientia'],
             [
-                'name'           => 'Demo Company',
-                'domain'         => 'demo.localhost',
-                'subdomain'      => 'demo',
-                'plan'           => 'enterprise',
-                'is_active'      => true,
-                'modules'        => Tenant::DEFAULT_MODULES['enterprise'],
+                'name'      => 'Sapientia',
+                'domain'    => 'sapientia.localhost',
+                'subdomain' => 'sapientia',
+                'plan'      => 'enterprise',
+                'is_active' => true,
+                'modules'   => Tenant::DEFAULT_MODULES['enterprise'],
             ]
         );
 
@@ -37,27 +37,29 @@ class DatabaseSeeder extends Seeder
 
         // Create super-admin user (SaaS owner)
         $superAdmin = User::firstOrCreate(
-            ['email' => 'admin@demo.com'],
+            ['email' => 'admin@sapientia.com'],
             [
-                'name'      => 'Super Admin',
+                'name'      => 'Admin',
                 'password'  => bcrypt('password'),
                 'tenant_id' => $tenant->id,
             ]
         );
         $superAdmin->syncRoles(['super-admin']);
 
-        // Create a regular user
+        // Create a regular member user
         $user = User::firstOrCreate(
-            ['email' => 'user@demo.com'],
+            ['email' => 'user@sapientia.com'],
             [
                 'name'      => 'Demo User',
                 'password'  => bcrypt('password'),
                 'tenant_id' => $tenant->id,
             ]
         );
+        $user->syncRoles(['member']);
 
-        // Assign a role if you have one defined:
-        // $user->syncRoles(['member']);
+        $this->call([
+            KnowledgeSeeder::class,
+        ]);
     }
 }
 

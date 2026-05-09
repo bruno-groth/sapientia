@@ -1,9 +1,12 @@
 <?php
 
+use App\Http\Controllers\ConceptController;
 use App\Http\Controllers\DashboardController;
-use App\Http\Controllers\PostController;
+use App\Http\Controllers\DomainController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\SubdomainController;
 use App\Http\Controllers\TenantController;
+use App\Http\Controllers\TopicController;
 use App\Http\Controllers\UserController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
@@ -30,8 +33,11 @@ Route::middleware('auth')->group(function () {
     // Users (tenant-scoped)
     Route::resource('users', UserController::class)->except(['show']);
 
-    // ─── Example resource (Posts) — replace with your own domain models ───
-    Route::resource('posts', PostController::class);
+    // ─── Knowledge Hierarchy ───────────────────────────────────────────────
+    Route::resource('domains', DomainController::class);
+    Route::resource('subdomains', SubdomainController::class)->only(['store', 'update', 'destroy']);
+    Route::resource('topics', TopicController::class)->only(['store', 'update', 'destroy']);
+    Route::resource('concepts', ConceptController::class)->only(['store', 'update', 'destroy']);
 
     // ─── Module-gated routes ───────────────────────────────────────────────
     // Route::middleware('module:analytics')->group(function () {
