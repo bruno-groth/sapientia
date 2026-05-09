@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Models\StudySession;
+use App\Observers\StudySessionObserver;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\ServiceProvider;
@@ -24,6 +26,8 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Vite::prefetch(concurrency: 3);
+
+        StudySession::observe(StudySessionObserver::class);
 
         // Super-admin bypasses all permission checks (SaaS owner)
         Gate::before(function ($user, $ability) {

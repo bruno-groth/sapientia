@@ -98,24 +98,24 @@
 ### 3.1 — Data Model
 
 - [x] **3.1.1** Migration + Model `UserConceptProgress` (`user_id`, `concept_id`, `status`, `mastery_score`, `last_reviewed_at`, `tenant_id`) — criado na Fase 2, populado pelo `StudySeeder`
-- [ ] **3.1.2** Atualizar `StudySession` para auto-criar/atualizar `UserConceptProgress` ao salvar (Observer ou Service)
-- [ ] **3.1.3** Feature tests: progresso atualizado corretamente ao registrar sessão
+- [x] **3.1.2** `StudySessionObserver` auto-cria/atualiza `UserConceptProgress` ao criar sessão — cada sessão +0.25 mastery_score (4 sessões = completed)
+- [x] **3.1.3** Feature tests: `ProgressTest` (10 testes) — Observer, ProgressService, page access
 
 ### 3.2 — Backend
 
-- [ ] **3.2.1** `ProgressService` — calcula progresso por Domain, Subdomain e geral
-- [ ] **3.2.2** Endpoint `GET /progress/domains` — retorna progresso de cada domain do tenant
-- [ ] **3.2.3** Endpoint `GET /dashboard` — agrega: progresso geral, streak, próximas sessões, distribuição
-- [ ] **3.2.4** Feature tests para `ProgressService` (com e sem itens skipped)
+- [x] **3.2.1** `ProgressService` — `domainProgress()`, `detailedProgress()`, `overallProgress()`, `stats()`; fórmula: Σ(weight × mastery_score) / Σ(weight); exclui skipped topics/concepts
+- [x] **3.2.2** `ProgressController` (invokable) — `GET /progress` → `Progress/Index`
+- [x] **3.2.3** `DashboardController` refatorado — injeta `ProgressService` + `StreakService`; retorna domainProgress, overallProgress, streaks, studyTimeHours, completedConcepts, recentSessions
+- [x] **3.2.4** Feature tests: ProgressTest cobre domainProgress, overallProgress, skipped exclusion, subdomain breakdown
 
 ### 3.3 — Frontend
 
-- [ ] **3.3.1** Componente `ProgressCircle.vue` — círculo de progresso percentual (SVG)
-- [ ] **3.3.2** Componente `ProgressBar.vue` — barra de progresso com label e %
-- [ ] **3.3.3** Componente `StatsCard.vue` — card de estatística (número grande + label)
-- [ ] **3.3.4** Componente `NextStudyWidget.vue` — widget "Próximo Estudo" (concept + obra + data)
-- [ ] **3.3.5** Página `Dashboard.vue` — composição completa (calendário 3 meses + progresso + streak + stats + próximo estudo)
-- [ ] **3.3.6** Página `Progress/Index.vue` — progresso detalhado por Domain com subdomains
+- [x] **3.3.1** Componente `ProgressCircle.vue` — SVG arc animado com % no centro
+- [x] **3.3.2** Componente `ProgressBar.vue` — barra com label, %, cor e altura configuráveis
+- [x] **3.3.3** Componente `StatsCard.vue` — card com ícone, valor, label e subtítulo
+- [ ] **3.3.4** Componente `NextStudyWidget.vue` — depende de Learning Paths (Fase 5)
+- [x] **3.3.5** Página `Dashboard.vue` — composição completa (circle + domain bars + stats + sessões recentes + quick actions)
+- [x] **3.3.6** Página `Progress/Index.vue` — progresso detalhado por Domain expandível (subdomain → topic → concept pills com status/mastery)
 
 ---
 

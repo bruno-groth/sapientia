@@ -5,6 +5,7 @@ use App\Http\Controllers\ConceptController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DomainController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ProgressController;
 use App\Http\Controllers\StudySessionController;
 use App\Http\Controllers\SubdomainController;
 use App\Http\Controllers\TenantController;
@@ -46,6 +47,9 @@ Route::middleware('auth')->group(function () {
 
     // ─── Study Sessions (Calendar) ────────────────────────────────────────
     Route::resource('study-sessions', StudySessionController::class)->except(['show']);
+
+    // ─── Progress ─────────────────────────────────────────────────────────
+    Route::get('/progress', ProgressController::class)->name('progress.index');
 
     // ─── Module-gated routes ───────────────────────────────────────────────
     // Route::middleware('module:analytics')->group(function () {

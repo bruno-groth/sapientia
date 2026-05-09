@@ -2,17 +2,41 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\StudySession;
+use App\Services\ProgressService;
+use App\Services\StreakService;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class DashboardController extends Controller
 {
-    /**
-     * Display the dashboard.
-     */
+    public function __construct(
+        private readonly ProgressService $progressService,
+        private readonly StreakService $streakService,
+    ) {
+    }
+
     public function __invoke(Request $request): Response
     {
-        return Inertia::render('Dashboard');
+        $user = $request->user();
+
+        $stats          = $this->progressService->stats($user);
+        $recentSessions = StudySession::with(['concept', 'book'])
+            ->where('user_id', $user->id)
+            ->orderByDesc('date')
+            ->limit(5)
+            ->get();
+
+        return Inertia::render('Dashboard', [
+            'domainProgress'    => $this->progressService->domainProgress($user),
+            'overallProgress'   => $this->progressService->overallProgress($user),
+            'currentStreak'     => $this->streakService->currentStreak($user),
+            'bestStreak'        => $this->streakService->bestStreak($user),
+            'studyTimeHours'    => $stats['study_time_hours'],
+            'completedConcepts' => $stats['completed'],
+            'recentSessions'    => $recentSessions,
+        ]);
     }
 }
+
