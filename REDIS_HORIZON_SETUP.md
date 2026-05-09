@@ -16,7 +16,7 @@ QUEUE_CONNECTION=redis
 REDIS_CLIENT=phpredis
 REDIS_HOST=redis
 REDIS_PORT=6379
-HORIZON_NAME="Cobranca Queue Monitor"
+HORIZON_NAME="App Queue Monitor"
 HORIZON_PATH=horizon
 ```
 
