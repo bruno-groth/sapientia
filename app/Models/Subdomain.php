@@ -22,6 +22,7 @@ class Subdomain extends Model
     use HasFactory, SoftDeletes, BelongsToTenant;
 
     protected $fillable = [
+        'tenant_id',
         'domain_id',
         'name',
         'description',

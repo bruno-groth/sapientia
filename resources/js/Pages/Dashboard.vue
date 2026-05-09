@@ -9,9 +9,9 @@ const tenant = computed(() => page.props.tenant);
 
 // Placeholder stats — replace with real data passed from DashboardController
 const placeholderStats = [
-    { label: 'Total Posts', value: '—' },
-    { label: 'Users', value: '—' },
-    { label: 'Plan', value: '—' },
+    { label: 'Domínios', value: '—' },
+    { label: 'Utilizadores', value: '—' },
+    { label: 'Plano', value: tenant.value?.plan ?? '—' },
 ];
 </script>
 
@@ -48,19 +48,25 @@ const placeholderStats = [
 
             <!-- Quick actions -->
             <div class="rounded-xl bg-white p-6 shadow-sm ring-1 ring-secondary-200">
-                <h3 class="mb-4 text-sm font-semibold uppercase tracking-wider text-secondary-500">Quick actions</h3>
+                <h3 class="mb-4 text-sm font-semibold uppercase tracking-wider text-secondary-500">Ações rápidas</h3>
                 <div class="flex flex-wrap gap-3">
                     <Link
-                        :href="route('posts.index')"
+                        :href="route('domains.index')"
                         class="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary-600 transition-colors"
                     >
-                        View Posts
+                        Conhecimento
                     </Link>
                     <Link
-                        :href="route('posts.create')"
+                        :href="route('books.index')"
                         class="rounded-lg border border-secondary-300 px-4 py-2 text-sm font-medium text-secondary-700 hover:bg-secondary-50 transition-colors"
                     >
-                        New Post
+                        Biblioteca
+                    </Link>
+                    <Link
+                        :href="route('study-sessions.index')"
+                        class="rounded-lg border border-secondary-300 px-4 py-2 text-sm font-medium text-secondary-700 hover:bg-secondary-50 transition-colors"
+                    >
+                        Calendário
                     </Link>
                 </div>
             </div>

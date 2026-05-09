@@ -1,0 +1,107 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Http\Requests\StoreStudySessionRequest;
+use App\Http\Requests\UpdateStudySessionRequest;
+use App\Models\Book;
+use App\Models\Concept;
+use App\Models\StudySession;
+use App\Services\StreakService;
+use Carbon\Carbon;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Inertia\Inertia;
+use Inertia\Response;
+
+class StudySessionController extends Controller
+{
+    public function __construct(private readonly StreakService $streakService)
+    {
+    }
+
+    public function index(Request $request): Response
+    {
+        $this->authorize('viewAny', StudySession::class);
+
+        $month     = $request->get('month', now()->format('Y-m'));
+        $startDate = Carbon::parse($month . '-01')->startOfMonth();
+        $endDate   = $startDate->copy()->endOfMonth();
+
+        $sessions = StudySession::with(['concept.topic.subdomain', 'book'])
+            ->where('user_id', $request->user()->id)
+            ->whereBetween('date', [$startDate, $endDate])
+            ->orderBy('date')
+            ->get()
+            ->groupBy(fn ($s) => $s->date->toDateString());
+
+        $user = $request->user();
+
+        return Inertia::render('StudySessions/Index', [
+            'month'         => $month,
+            'sessionsByDay' => $sessions,
+            'currentStreak' => $this->streakService->currentStreak($user),
+            'bestStreak'    => $this->streakService->bestStreak($user),
+        ]);
+    }
+
+    public function create(Request $request): Response
+    {
+        $this->authorize('create', StudySession::class);
+
+        return Inertia::render('StudySessions/Create', [
+            'concepts' => Concept::select('id', 'name', 'topic_id')
+                ->with('topic:id,name,subdomain_id', 'topic.subdomain:id,name,domain_id', 'topic.subdomain.domain:id,name')
+                ->orderBy('name')
+                ->get(),
+            'books'       => Book::select('id', 'title', 'author')->orderBy('title')->get(),
+            'defaultDate' => $request->get('date', today()->toDateString()),
+        ]);
+    }
+
+    public function store(StoreStudySessionRequest $request): RedirectResponse
+    {
+        StudySession::create(array_merge(
+            $request->validated(),
+            [
+                'tenant_id' => $request->user()->tenant_id,
+                'user_id'   => $request->user()->id,
+            ]
+        ));
+
+        return redirect()->route('study-sessions.index')
+            ->with('success', 'Sessão de estudo registada.');
+    }
+
+    public function edit(StudySession $studySession): Response
+    {
+        $this->authorize('update', $studySession);
+
+        return Inertia::render('StudySessions/Edit', [
+            'session'  => $studySession,
+            'concepts' => Concept::select('id', 'name', 'topic_id')
+                ->with('topic:id,name,subdomain_id', 'topic.subdomain:id,name,domain_id', 'topic.subdomain.domain:id,name')
+                ->orderBy('name')
+                ->get(),
+            'books' => Book::select('id', 'title', 'author')->orderBy('title')->get(),
+        ]);
+    }
+
+    public function update(UpdateStudySessionRequest $request, StudySession $studySession): RedirectResponse
+    {
+        $studySession->update($request->validated());
+
+        return redirect()->route('study-sessions.index')
+            ->with('success', 'Sessão atualizada.');
+    }
+
+    public function destroy(StudySession $studySession): RedirectResponse
+    {
+        $this->authorize('delete', $studySession);
+
+        $studySession->delete();
+
+        return redirect()->route('study-sessions.index')
+            ->with('success', 'Sessão removida.');
+    }
+}

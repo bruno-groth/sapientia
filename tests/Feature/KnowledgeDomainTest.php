@@ -89,14 +89,11 @@ class KnowledgeDomainTest extends TestCase
             'priority' => 3,
         ]);
 
-        // Create a domain for another tenant (bypassing scope with direct insert)
-        \DB::table('domains')->insert([
+        Domain::create([
             'tenant_id' => $this->otherTenant->id,
             'name' => 'Other Domain',
             'priority' => 3,
-            'is_active' => 1,
-            'created_at' => now(),
-            'updated_at' => now(),
+            'is_active' => true,
         ]);
 
         $response = $this->actingAs($this->admin)->get('/domains');
@@ -110,16 +107,14 @@ class KnowledgeDomainTest extends TestCase
 
     public function test_cannot_view_domain_from_another_tenant(): void
     {
-        $otherDomainId = \DB::table('domains')->insertGetId([
+        $otherDomain = Domain::create([
             'tenant_id' => $this->otherTenant->id,
             'name' => 'Other Domain',
             'priority' => 3,
-            'is_active' => 1,
-            'created_at' => now(),
-            'updated_at' => now(),
+            'is_active' => true,
         ]);
 
-        $response = $this->actingAs($this->admin)->get("/domains/{$otherDomainId}");
+        $response = $this->actingAs($this->admin)->get("/domains/{$otherDomain->id}");
 
         // TenantScope causes model not found (404)
         $response->assertNotFound();

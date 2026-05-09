@@ -1,9 +1,11 @@
 <?php
 
+use App\Http\Controllers\BookController;
 use App\Http\Controllers\ConceptController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DomainController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\StudySessionController;
 use App\Http\Controllers\SubdomainController;
 use App\Http\Controllers\TenantController;
 use App\Http\Controllers\TopicController;
@@ -38,6 +40,12 @@ Route::middleware('auth')->group(function () {
     Route::resource('subdomains', SubdomainController::class)->only(['store', 'update', 'destroy']);
     Route::resource('topics', TopicController::class)->only(['store', 'update', 'destroy']);
     Route::resource('concepts', ConceptController::class)->only(['store', 'update', 'destroy']);
+
+    // ─── Books ────────────────────────────────────────────────────────────
+    Route::resource('books', BookController::class);
+
+    // ─── Study Sessions (Calendar) ────────────────────────────────────────
+    Route::resource('study-sessions', StudySessionController::class)->except(['show']);
 
     // ─── Module-gated routes ───────────────────────────────────────────────
     // Route::middleware('module:analytics')->group(function () {

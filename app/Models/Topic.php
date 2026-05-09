@@ -23,6 +23,7 @@ class Topic extends Model
     use HasFactory, SoftDeletes, BelongsToTenant;
 
     protected $fillable = [
+        'tenant_id',
         'subdomain_id',
         'name',
         'description',

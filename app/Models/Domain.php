@@ -23,6 +23,7 @@ class Domain extends Model
     use HasFactory, SoftDeletes, BelongsToTenant;
 
     protected $fillable = [
+        'tenant_id',
         'name',
         'description',
         'color',

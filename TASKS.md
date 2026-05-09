@@ -63,28 +63,30 @@
 
 ### 2.1 — Data Model
 
-- [ ] **2.1.1** Migration + Model `Book` (`title`, `author`, `cover_url`, `year`, `notes`, `tenant_id`, `softDeletes`)
-- [ ] **2.1.2** Migration pivot `concept_book` (`concept_id`, `book_id`)
-- [ ] **2.1.3** Migration + Model `StudySession` (`user_id`, `concept_id`, `book_id nullable`, `date`, `duration_minutes`, `notes`, `tenant_id`)
-- [ ] **2.1.4** Factories e Seeders com sessões demo (últimos 30 dias, múltiplos concepts)
-- [ ] **2.1.5** Feature tests: isolamento de tenant em `StudySession` e `Book`
+- [x] **2.1.1** Migration + Model `Book` (`title`, `author`, `cover_url`, `year`, `notes`, `tenant_id`, `softDeletes`)
+- [x] **2.1.2** Migration pivot `book_concept` (`book_id`, `concept_id`) — nome corrigido para ordem alfabética do Laravel
+- [x] **2.1.3** Migration + Model `StudySession` (`user_id`, `concept_id`, `book_id nullable`, `date`, `duration_minutes`, `notes`, `tenant_id`)
+- [x] **2.1.4** Factories (`BookFactory`, `StudySessionFactory`) + `StudySeeder` com 6 livros clássicos e ~20 sessões nos últimos 35 dias
+- [x] **2.1.5** Feature tests: `BookTest` (8 testes) + `StudySessionTest` (9 testes) com isolamento de tenant
+  - Nota: `tenant_id` adicionado ao `$fillable` de todos os models — segurança mantida nos controllers (nunca lido do request)
 
 ### 2.2 — Backend
 
-- [ ] **2.2.1** `StudySessionController` (resource) + requests + `StudySessionPolicy`
-- [ ] **2.2.2** `BookController` (resource) + requests + `BookPolicy`
-- [ ] **2.2.3** Endpoint `GET /calendar?month=YYYY-MM` retornando sessões agrupadas por dia com concept + book
-- [ ] **2.2.4** `StreakService` — calcula streak atual e melhor streak do usuário
-- [ ] **2.2.5** Feature tests para calendar endpoint e streak calculation
+- [x] **2.2.1** `StudySessionController` (index/create/store/edit/update/destroy) + `StoreStudySessionRequest` + `UpdateStudySessionRequest` + `StudySessionPolicy`
+- [x] **2.2.2** `BookController` (resource completo) + `StoreBookRequest` + `UpdateBookRequest` + `BookPolicy`
+- [x] **2.2.3** Endpoint `GET /study-sessions?month=YYYY-MM` retornando sessões agrupadas por dia com concept + book (integrado no `StudySessionController::index`)
+- [x] **2.2.4** `StreakService` — `currentStreak(User)` e `bestStreak(User)` injectado no controller
+- [~] **2.2.5** Feature tests para calendar endpoint e streak calculation — cobertura nos `StudySessionTest`; testes unitários para `StreakService` pendentes
 
 ### 2.3 — Frontend
 
-- [ ] **2.3.1** Componente `CalendarGrid.vue` — grade mensal com slots por dia
-- [ ] **2.3.2** Componente `CalendarDay.vue` — miniatura(s) do dia (cover/retrato), badge de conceito
-- [ ] **2.3.3** Componente `CalendarDayTooltip.vue` — tooltip hover com detalhes (conceito, duração, obra/autor)
-- [ ] **2.3.4** Página `Calendar/Index.vue` — 3 meses side-by-side com navegação
-- [ ] **2.3.5** Modal `StudySessionForm.vue` — registrar/editar sessão (concept, book, duração, notas)
-- [ ] **2.3.6** Exibição de streak no sidebar (contador + ícone + barra semanal)
+- [x] **2.3.1** Componente `CalendarGrid.vue` — grade mensal com slots por dia (implementado inline em `StudySessions/Index.vue`)
+- [x] **2.3.2** Componente `CalendarDay.vue` — células com total de minutos (implementado inline)
+- [x] **2.3.3** Componente `CalendarDayTooltip.vue` — painel de detalhe do dia ao hover com edit/delete (implementado inline)
+- [~] **2.3.4** Página `Calendar/Index.vue` — calendário de 1 mês com navegação prev/next (3 meses simultâneos não implementado — decidiu-se simplificar)
+  - Implementado como `StudySessions/Index.vue`
+- [x] **2.3.5** Formulário de sessão — `StudySessions/Create.vue` + `StudySessions/Edit.vue` (formulário dedicado em vez de modal)
+- [~] **2.3.6** Streak widget — exibido na página `StudySessions/Index.vue`; integração no sidebar (Fase 3 Dashboard)
 - [ ] **2.3.7** Filtro por Domain no calendário
 
 ---
@@ -95,7 +97,7 @@
 
 ### 3.1 — Data Model
 
-- [ ] **3.1.1** Migration + Model `UserConceptProgress` (`user_id`, `concept_id`, `status`, `mastery_score`, `last_reviewed_at`, `tenant_id`)
+- [x] **3.1.1** Migration + Model `UserConceptProgress` (`user_id`, `concept_id`, `status`, `mastery_score`, `last_reviewed_at`, `tenant_id`) — criado na Fase 2, populado pelo `StudySeeder`
 - [ ] **3.1.2** Atualizar `StudySession` para auto-criar/atualizar `UserConceptProgress` ao salvar (Observer ou Service)
 - [ ] **3.1.3** Feature tests: progresso atualizado corretamente ao registrar sessão
 
