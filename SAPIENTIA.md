@@ -12,12 +12,13 @@ Cada workspace possui seu próprio mapa de conhecimento, usuários e progresso, 
 
 ### Referência Visual
 
-A interface segue o mockup de referência do projeto (tela de Calendário de Estudos), com:
-- Sidebar fixa à esquerda com navegação principal
+A interface segue uma estética cultural/clássica de inspiração académica:
+- Sidebar fixa à esquerda — fundo branco, borda lateral subtil, logótipo "SAPIENTIA · Estudos Clássicos"
 - Área central com calendários de 3 meses simultâneos
-- Entradas de cada dia com miniatura de referência (retrato de autor ou capa de obra)
-- Painel inferior com progresso por área, estatísticas e próximo estudo
-- Estética clean, predominância de branco/off-white, detalhes em âmbar/dourado para elementos culturais
+- Células do calendário com retrato do autor ou capa da obra em destaque (100% opacidade), borda dourada em baixo, badge de checkmark dourado
+- Fundo geral creme `#FAF8F3` — afasta do cinza frio genérico
+- Cor primária dourado/âmbar `#C8941A` em botões, badges, indicadores activos e bordas culturais
+- Tipografia: **Inter** (corpo), **Playfair Display** (títulos e logótipo — serif clássico)
 
 ---
 
@@ -118,19 +119,26 @@ Conexões entre Concepts:
 
 **Visualização:** 3 meses simultâneos lado a lado (mês anterior, atual, próximo).
 
-Cada dia com estudo aparece com uma **miniatura de referência** (imagem de retrato do autor ou capa da obra).
+Cada dia com estudo aparece como uma **célula cultural**:
+- Retrato do autor ou capa da obra a 100% de opacidade, cobrindo toda a célula
+- Overlay gradiente escuro para legibilidade do número do dia
+- Número do dia sobreposto no canto inferior esquerdo (branco)
+- **Borda dourada** em baixo da célula (`border-b-2 border-primary`)
+- **Badge checkmark dourado** no canto superior direito
+- Células sem sessão: fundo branco limpo com número em cinza
+- O anel de "hoje" usa a cor primária dourada
 
-**Registro de um dia:**
+**Registo de um dia:**
 - Concept(s) estudado(s)
 - Domain/Topic associados
 - Duração (minutos)
-- Referência: livro ou autor (opcional) — aparece como miniatura no calendário
+- Referência: livro ou autor (opcional) — aparece como retrato/capa na célula
 - Notas rápidas
 
 **Funcionalidades:**
-- Clicar em um dia abre o detalhe dos estudos daquele dia
+- Clicar numa célula com sessão → abre painel de detalhe com todas as sessões daquele dia
 - Filtrar por Domain para ver apenas aquela área no calendário
-- Tooltip ao passar o mouse: conceito, obra/autor, duração
+- Tooltip ao passar o rato: conceito, obra/autor, duração
 
 ---
 
@@ -205,6 +213,8 @@ Livros e obras de referência usados nos estudos.
 
 **Book:** título, autor, capa (URL — usado no calendário como miniatura), ano, notas gerais
 
+**Capas de livros:** servidas localmente em `public/images/books/` (formato JPEG 300×400 px). Wikipedia bloqueia hotlinking server-side; as imagens são descarregadas via Wikipedia REST API, redimensionadas com ImageMagick e referenciadas por caminho local no `cover_url` do seeder.
+
 **Vinculação:**
 - Um Book associado a múltiplos Concepts (pivot `concept_book`)
 - Uma sessão de estudo pode referenciar um Book
@@ -241,13 +251,14 @@ Uma página limpa e focada com:
 - Notas anteriores daquele Concept (expansível, somente leitura)
 - **Área de anotação** — campo para o usuário escrever observações/reflexões durante o estudo
 - **Timer de estudo** — cronômetro simples (opcional, pode ser preenchido manualmente)
-- **Ações ao finalizar:**
-  - Marcar como `in_progress` ou `completed`
-  - Informar duração (do timer ou manual)
+- **Ações ao finalizar (secção "Registar Sessão" no corpo da página):**
+  - Seleccionar status (`in_progress` / `completed`)
+  - Confirmar duração (auto do timer ou editável manualmente)
   - Salvar nota (opcional)
-  - Selecionar livro de referência usado (opcional)
-  - Botão: **"Registrar e Próximo"** — salva a sessão e navega para o próximo Concept recomendado
-  - Botão: **"Registrar e Finalizar"** — salva a sessão e volta ao mapa do Domain
+  - Seleccionar livro de referência usado (opcional)
+  - Botão único: **"Finalizar sessão de estudo"** — salva e redireciona para o Calendário com o dia aberto
+
+> "Registrar e Próximo" foi removido — o próximo conceito é sugerido pelo Dashboard (StudyQueue), não forçado automaticamente.
 
 #### O que acontece ao confirmar
 
@@ -364,7 +375,7 @@ O tenant é resolvido por domínio, subdomínio ou sessão (middleware `TenantCo
 ### Planejamento
 
 #### learning_paths
-`id`, `tenant_id`, `user_id`, `name`, `description`, `timestamps`
+`id`, `tenant_id`, `user_id`, `name`, `description`, `is_active`, `timestamps`, `softDeletes`
 
 #### learning_path_items
 `id`, `learning_path_id`, `concept_id`, `order`
@@ -385,25 +396,41 @@ O tenant é resolvido por domínio, subdomínio ou sessão (middleware `TenantCo
 
 ### Layout
 
-Sidebar fixa (esquerda): Dashboard, Calendário, Biblioteca, Notas, Progresso, Temas (Domains), Análises, Configurações + Avatar/nome do usuário + streak atual
+Sidebar fixa (esquerda), fundo branco com borda direita subtil:
+- Logótipo: emblema circular dourado "S" + "SAPIENTIA" (Playfair Display) + "Estudos Clássicos"
+- Itens: Dashboard, Calendário, Notas, Biblioteca, Trilhas, Progresso, ⚙ Configuração (colapsável com lista de domínios)
+- Rodapé: avatar dourado com inicial + nome do utilizador + e-mail
+- Itens activos: `bg-primary/10 text-primary font-semibold` (dourado)
+- Itens inactivos: `text-gray-500 hover:bg-gray-50 hover:text-gray-900`
 
 ### Design System
 
-Ver `design-system.MD` para paleta, tipografia e componentes.
+Paleta e tipografia actuais:
 
-Visual de referência:
-- Fundo `#F9FAFB` (off-white), cards brancos com sombra suave
-- Texto primário `#0F172A`, acentos em azul `#2D7DF6`
-- Miniaturas de autores/obras em tom âmbar/sépia no calendário
+| Token | Valor | Uso |
+|-------|-------|-----|
+| `primary` | `#C8941A` (dourado) | Botões, badges activos, bordas culturais, ícones de acção |
+| `cream` | `#FAF8F3` | Fundo do body e layout principal |
+| `secondary` | `#334155` (slate) | Texto secundário, bordas, sidebar nav inactivo |
+| Texto | `#1A1A1A` | Corpo de texto |
+| Cards | `bg-white` | Fundo de cards e sidebar |
+| `font-sans` | Inter | Corpo de texto |
+| `font-heading` | Playfair Display + Georgia | Títulos, logótipo, subtítulos culturais |
+
+Regras visuais:
+- Fundo geral creme `#FAF8F3` — nunca cinza frio
+- Sidebar: branca com borda lateral `border-r border-gray-100`
+- Cards: brancos com `shadow-card` subtil, `rounded-2xl`
+- Elementos culturais (retratos, capas, badges de sessão): sempre dourado/âmbar
+- Textos de secção: `text-[10px] font-bold uppercase tracking-widest text-gray-400`
 
 ### Dashboard
 
-- Calendário (3 meses lado a lado, clicável)
+- **Briefing diário** — StudyQueue no topo com os próximos concepts a estudar
 - Progresso geral circular (%)
-- Streak atual com barra semanal
+- Streak actual com barra semanal (WeekBar)
 - Progresso por Domain (barras com %)
-- Estatísticas: conteúdos concluídos, dias de sequência, horas de estudo
-- Widget "Próximo Estudo" (concept + obra + data)
+- Últimas sessões com miniatura cultural (retrato/capa)
 
 ---
 

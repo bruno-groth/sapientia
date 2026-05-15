@@ -224,16 +224,16 @@
 - [x] **8.6** Após salvar sessão: redireciona para `/study-sessions?day=YYYY-MM-DD`; calendário abre automaticamente o painel do dia.
 
 ### Pendentes
-- [ ] **8.1** Cards devem ser bem impressionantes, futuristas, bonitos. Se só tiver 2, ou 1, centralizar e deixar bem grande. e conforme tiver mais, ir organizando. mais tecnológicos: fundo branco, 23-4 traços curvos verticais sutis da cor ao fundo no meio do card, bordas finas da cor, ar refinado. Grid dinâmico: adaptar colunas à quantidade de domains, não fixo em 3. ocupar a tela toda e parecer bem tecnologico+refinado
-- [ ] **8.7** Editar sessão do mesmo dia → abrir Study Mode com dados pré-preenchidos (em vez de formulário de edição frio).
-- [ ] **8.8** Toast notification ao finalizar sessão de estudo (antes do redirect para o calendário).
-- [ ] **8.9** Bug: capas de livros não renderizam no Calendário e na Biblioteca — investigar `cover_url` nos seeders, CSP, e render do componente.
-- [ ] **8.10** Responsividade: calendário 2 meses em tablet, lista vertical em mobile.
-- [ ] **8.11** Loading skeleton states em listagens (Calendar, Notes, Books, Domains).
-- [ ] **8.12** Empty states com call-to-action contextual em todas as listagens.
+- [x] **8.1** Cards devem ser bem impressionantes, futuristas, bonitos. Se só tiver 2, ou 1, centralizar e deixar bem grande. e conforme tiver mais, ir organizando. mais tecnológicos: fundo branco, 23-4 traços curvos verticais sutis da cor ao fundo no meio do card, bordas finas da cor, ar refinado. Grid dinâmico: adaptar colunas à quantidade de domains, não fixo em 3. ocupar a tela toda e parecer bem tecnologico+refinado
+- [x] **8.7** Editar sessão do mesmo dia → abrir Study Mode com dados pré-preenchidos (em vez de formulário de edição frio).
+- [x] **8.8** Toast notification ao finalizar sessão de estudo (antes do redirect para o calendário).
+- [x] **8.9** Bug: capas de livros não renderizam no Calendário e na Biblioteca — corrigido: seeder usava `firstOrCreate` (não actualizava livros já criados sem cover_url); trocado para `updateOrCreate` + `db:seed --class=StudySeeder` aplicado.
+- [x] **8.10** Responsividade: calendário 2 meses em tablet, lista vertical em mobile.
+- [x] **8.11** Loading skeleton states em listagens (Calendar, Notes, Books, Domains).
+- [x] **8.12** Empty states com call-to-action contextual em todas as listagens.
 - [ ] **8.13** Cobertura de testes: todos os controllers com feature tests e isolamento de tenant.
 - [ ] **8.14** Revisão de segurança: nenhum endpoint aceita `tenant_id` do cliente.
-- [ ] **8.15** Atualizar todos os docs correspondentes a as alterações feitas acima
+- [x] **8.15** Atualizar todos os docs correspondentes às alterações feitas acima (README, SAPIENTIA.md, FRONTEND_UX.md, TASKS.md, agent.instructions.md)
 ---
 
 ## Fase 9 — IA e Produto Final
@@ -257,12 +257,11 @@
 ## Fase 10 — Circuito de Progressão
 
 > "O que fazer a seguir" deve ser sempre óbvio.
-
 - [ ] **10.1** Ao concluir um Concept → sugerir o próximo da trilha activa
 - [ ] **10.2** Ao completar um Topic → marco visual de conquista
 - [ ] **10.3** Ao completar um Domain → celebração + sugestão do próximo Domain a explorar
 - [ ] **10.4** Dashboard: "próximo passo" sempre visível e contextual
-- [ ] **10.5** Revisão geral do fluxo: cada acção deve ter consequência visível imediata
+- [ ] **10.5** Revisão geral do fluxo: cada ação deve ter consequência visível imediata
 
 ---
 
@@ -312,6 +311,14 @@ A seleção de referência mostra todos os livros. Ao selecionar um não vincula
 | 2026-05-15 | `/domains/{id}` é exclusivamente configuração (sem StudyQueue) | StudyQueue pertence ao Dashboard e ao Learning Path, não à tela de gestão da hierarquia. |
 | 2026-05-15 | Após salvar sessão → redirect para `study-sessions.index?day=` | Fecha o ciclo estudo → registo → visualização imediata no calendário. |
 | 2026-05-15 | "Registrar e Próximo" removido do Study Mode | O próximo conceito é sempre sugerido pelo Dashboard (StudyQueue), não forçado automaticamente. |
+| 2026-05-15 | `StudyTimer` recebe prop `autoStart` (default `true`) | Em modo edição (`!!existingSession.id`) o timer abre parado na duração já registada, evitando sobrescrever a duração original ao guardar. |
+| 2026-05-15 | `ProgressCircle` recebe `:stroke-width` (Number), não `stroke-width` (String) | Elimina Vue prop-type warning na consola de produção. |
+| 2026-05-15 | `Planning/Index` — card inteiro clicável via `<Link>` | Remover necessidade de clicar no botão interno; UX mais fluida. |
+| 2026-05-15 | Study Mode — botão fechar usa `history.back()` | Evita navegar sempre para `/domains/{id}`; respeita o contexto de onde o utilizador veio. |
+| 2026-05-15 | Capas de livros servidas localmente (`public/images/books/`) | Wikipedia bloqueia hotlinking server-side (HTTP 400). Imagens descarregadas via Wikipedia REST API, redimensionadas para 300×400 px com ImageMagick e servidas como assets locais. |
+| 2026-05-15 | Identidade visual: primary dourado `#C8941A`, fundo creme `#FAF8F3`, sidebar branca | Redesign completo: afasta do azul genérico e aproxima da estética cultural/clássica do produto (âmbar + branco). |
+| 2026-05-15 | Tipografia: `Playfair Display` adicionada como `font-heading` | Serif clássico para títulos e logótipo, reforça identidade intelectual/cultural do Sapientia. |
+| 2026-05-15 | `CalendarGrid` — células com sessão redesenhadas (retrato 100%, borda dourada, badge checkmark) | Calendário passa a funcionar como vitrine visual do historial: retrato do autor em destaque, borda inferior dourada `border-b-2 border-primary`, checkmark dourado no topo, número do dia sobreposto. |
 
 ## QA + Insights — 14/05/2026
 

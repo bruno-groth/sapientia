@@ -6,6 +6,10 @@ const props = defineProps({
         type: Number,
         default: 0,
     },
+    autoStart: {
+        type: Boolean,
+        default: true,
+    },
 });
 
 const emit = defineEmits(['update:seconds']);
@@ -47,11 +51,13 @@ const formatTime = computed(() => {
     return [hrs, mins, secs].map(v => v < 10 ? '0' + v : v).filter((v, i) => v !== '00' || i > 0).join(':');
 });
 
-// Start on mount
-interval = setInterval(() => {
-    seconds.value++;
-    emit('update:seconds', seconds.value);
-}, 1000);
+// Start on mount (only if autoStart)
+if (props.autoStart) {
+    interval = setInterval(() => {
+        seconds.value++;
+        emit('update:seconds', seconds.value);
+    }, 1000);
+}
 
 onUnmounted(() => {
     stopTimer();

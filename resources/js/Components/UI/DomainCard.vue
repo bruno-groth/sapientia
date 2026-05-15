@@ -13,62 +13,73 @@ defineProps({
 <template>
     <Link
         :href="route('learning-paths.index')"
-        class="group relative flex flex-col gap-4 rounded-2xl bg-white p-5 shadow-sm hover:shadow-md transition-all border border-gray-100 hover:border-gray-200 overflow-hidden"
+        class="group relative flex flex-col gap-5 rounded-2xl bg-white p-6 shadow-sm hover:shadow-lg transition-all duration-300 border overflow-hidden cursor-pointer"
+        :style="{ borderColor: (domain.color || '#2D7DF6') + '30' }"
     >
-        <!-- Subtle color wash in background -->
-        <div
-            class="pointer-events-none absolute inset-0 opacity-[0.035] rounded-2xl"
-            :style="{ background: `radial-gradient(ellipse at top right, ${domain.color || '#2D7DF6'} 0%, transparent 70%)` }"
-        />
+        <!-- Decorative curved strokes (SVG) -->
+        <svg
+            class="pointer-events-none absolute inset-0 w-full h-full opacity-[0.07]"
+            viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice"
+            xmlns="http://www.w3.org/2000/svg"
+        >
+            <path d="M 60 -30 Q 80 100 60 230" stroke-width="28" stroke-linecap="round" fill="none" :stroke="domain.color || '#2D7DF6'" />
+            <path d="M 110 -50 Q 140 100 110 250" stroke-width="18" stroke-linecap="round" fill="none" :stroke="domain.color || '#2D7DF6'" />
+            <path d="M 150 -20 Q 170 100 150 220" stroke-width="10" stroke-linecap="round" fill="none" :stroke="domain.color || '#2D7DF6'" />
+        </svg>
 
-        <!-- Left color accent line -->
+        <!-- Left accent border -->
         <div
-            class="absolute left-0 top-4 bottom-4 w-0.5 rounded-full opacity-60"
+            class="absolute left-0 top-4 bottom-4 w-[3px] rounded-full"
             :style="{ backgroundColor: domain.color || '#2D7DF6' }"
         />
 
-        <div class="flex items-start justify-between pl-2">
-            <div class="flex items-center gap-3">
-                <span v-if="domain.icon" class="text-2xl">{{ domain.icon }}</span>
-                <div
-                    v-else
-                    class="flex h-9 w-9 items-center justify-center rounded-xl text-white text-sm font-bold"
-                    :style="{ backgroundColor: domain.color || '#2D7DF6' }"
-                >
+        <!-- Header -->
+        <div class="flex items-start gap-3 pl-2 relative">
+            <div
+                class="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-xl text-2xl shadow-sm"
+                :style="{ backgroundColor: (domain.color || '#2D7DF6') + '15' }"
+            >
+                <span v-if="domain.icon">{{ domain.icon }}</span>
+                <span v-else class="text-lg font-black" :style="{ color: domain.color || '#2D7DF6' }">
                     {{ domain.name.charAt(0) }}
-                </div>
-                <div>
-                    <h3 class="font-bold text-gray-800 group-hover:text-gray-900 transition-colors text-sm">
-                        {{ domain.name }}
-                    </h3>
-                    <p class="text-[11px] text-gray-400 mt-0.5">
-                        {{ domain.completed }}/{{ domain.concept_count }} conceitos
-                    </p>
-                </div>
+                </span>
+            </div>
+            <div class="min-w-0">
+                <h3 class="font-black text-gray-900 group-hover:text-primary transition-colors leading-tight">
+                    {{ domain.name }}
+                </h3>
+                <p class="text-xs text-gray-400 mt-0.5">
+                    {{ domain.completed ?? 0 }}/{{ domain.concept_count ?? 0 }} conceitos
+                </p>
             </div>
         </div>
 
-        <div class="pl-2">
+        <!-- Progress -->
+        <div class="pl-2 relative">
             <ProgressBar
-                :progress="domain.progress"
+                :progress="domain.progress ?? 0"
                 :color="domain.color || '#2D7DF6'"
-                height="h-1"
-                class="mb-1"
+                height="h-1.5"
+                class="mb-1.5"
             />
-            <div class="flex justify-between items-center text-[10px] font-medium uppercase tracking-wider text-gray-300">
-                <span>Progresso</span>
-                <span :style="{ color: domain.color || '#2D7DF6' }">{{ Math.round(domain.progress * 100) }}%</span>
+            <div class="flex justify-between items-center text-[10px] font-bold uppercase tracking-wider">
+                <span class="text-gray-300">Progresso</span>
+                <span :style="{ color: domain.color || '#2D7DF6' }">
+                    {{ Math.round((domain.progress ?? 0) * 100) }}%
+                </span>
             </div>
         </div>
 
-        <div class="pl-2 mt-auto flex items-center justify-between text-xs pt-2 border-t border-gray-50">
+        <!-- Footer -->
+        <div class="pl-2 relative mt-auto flex items-center justify-between pt-3 border-t" :style="{ borderColor: (domain.color || '#2D7DF6') + '15' }">
             <div class="flex gap-0.5">
-                <span v-for="n in 5" :key="n" :class="n <= domain.priority ? 'text-amber-400' : 'text-gray-100'">★</span>
+                <span v-for="n in 5" :key="n" class="text-[11px]"
+                      :class="n <= (domain.priority || 1) ? 'text-amber-400' : 'text-gray-100'">★</span>
             </div>
-            <span v-if="domain.last_studied_at" class="text-gray-300 text-[11px]">
+            <span v-if="domain.last_studied_at" class="text-[11px] text-gray-300">
                 {{ domain.last_studied_at_human }}
             </span>
-            <span v-else class="text-gray-200 italic text-[11px]">Não iniciado</span>
+            <span v-else class="text-[11px] text-gray-200 italic">Não iniciado</span>
         </div>
     </Link>
 </template>

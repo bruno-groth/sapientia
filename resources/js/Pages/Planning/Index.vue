@@ -92,10 +92,11 @@ const deletePath = (path) => {
 
             <!-- Path cards -->
             <div v-else class="space-y-4">
-                <div
+                <Link
                     v-for="path in paths"
                     :key="path.id"
-                    class="group relative rounded-2xl bg-white border shadow-sm overflow-hidden transition-all hover:shadow-md"
+                    :href="route('learning-paths.show', path.id)"
+                    class="group relative rounded-2xl bg-white border shadow-sm overflow-hidden transition-all hover:shadow-md block"
                     :class="path.is_active ? 'border-amber-200 shadow-amber-50' : 'border-gray-100'"
                 >
                     <!-- Active indicator stripe -->
@@ -138,7 +139,7 @@ const deletePath = (path) => {
                             </button>
                         </div>
                     </div>
-                </div>
+                </Link>
             </div>
         </div>
     </AuthenticatedLayout>

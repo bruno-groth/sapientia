@@ -5,32 +5,30 @@ import StudyTimer from '@/Components/Knowledge/StudyTimer.vue';
 import BookCard from '@/Components/Books/BookCard.vue';
 
 const props = defineProps({
-    concept: {
-        type: Object,
-        required: true,
-    },
-    books: {
-        type: Array,
-        default: () => [],
-    },
-    previousNotes: {
-        type: Array,
-        default: () => [],
-    },
+    concept:         { type: Object, required: true },
+    books:           { type: Array, default: () => [] },
+    previousNotes:   { type: Array, default: () => [] },
+    existingSession: { type: Object, default: null },
 });
 
-const seconds = ref(0);
+const seconds = ref(
+    props.existingSession?.duration_minutes
+        ? props.existingSession.duration_minutes * 60
+        : 0
+);
 const durationMinutes = computed(() => Math.max(1, Math.round(seconds.value / 60)));
-const manualDuration = ref(null);
+const manualDuration = ref(props.existingSession?.duration_minutes ?? null);
 const finalDuration = computed(() => manualDuration.value ? parseInt(manualDuration.value) : durationMinutes.value);
 
+const isEditing = computed(() => !!props.existingSession?.id);
+
 const form = useForm({
-    concept_id: props.concept.id,
-    book_id: null,
-    date: new Date().toISOString().slice(0, 10),
-    duration_minutes: 1,
-    notes: '',
-    status: props.concept.status === 'completed' ? 'completed' : 'in_progress',
+    concept_id:       props.concept.id,
+    book_id:          props.existingSession?.book_id ?? null,
+    date:             new Date().toISOString().slice(0, 10),
+    duration_minutes: props.existingSession?.duration_minutes ?? 1,
+    notes:            props.existingSession?.notes ?? '',
+    status:           props.existingSession?.status ?? (props.concept.status === 'completed' ? 'completed' : 'in_progress'),
 });
 
 const selectBook = (book) => {
@@ -38,8 +36,12 @@ const selectBook = (book) => {
 };
 
 const submit = () => {
-    form.transform(data => ({ ...data, duration_minutes: finalDuration.value }))
-        .post(route('concepts.store-session', props.concept.id));
+    const data = { ...form.data(), duration_minutes: finalDuration.value };
+    if (isEditing.value) {
+        form.transform(() => data).put(route('study-sessions.update', props.existingSession.id));
+    } else {
+        form.transform(() => data).post(route('concepts.store-session', props.concept.id));
+    }
 };
 
 const showPreviousNotes = ref(false);
@@ -52,11 +54,11 @@ const showPreviousNotes = ref(false);
         <!-- Minimal Header -->
         <header class="bg-white border-b border-gray-100 px-6 py-4 flex items-center justify-between sticky top-0 z-20">
             <div class="flex items-center gap-4">
-                <Link :href="route('domains.show', concept.topic.subdomain.domain_id)" class="text-gray-400 hover:text-gray-600 transition-colors">
+                <button @click="() => history.back()" class="text-gray-400 hover:text-gray-600 transition-colors">
                     <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke-width="3" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
                     </svg>
-                </Link>
+                </button>
                 <div class="flex flex-col">
                     <div class="flex items-center gap-1 text-[10px] font-bold uppercase tracking-widest text-gray-400">
                         <span>{{ concept.topic.subdomain.domain.name }}</span>
@@ -65,7 +67,10 @@ const showPreviousNotes = ref(false);
                         <span>/</span>
                         <span>{{ concept.topic.name }}</span>
                     </div>
-                    <h1 class="text-lg font-black text-gray-900 leading-tight">{{ concept.name }}</h1>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-lg font-black text-gray-900 leading-tight">{{ concept.name }}</h1>
+                        <span v-if="isEditing" class="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-700">a editar</span>
+                    </div>
                 </div>
             </div>
         </header>
@@ -77,7 +82,12 @@ const showPreviousNotes = ref(false);
                 <div class="lg:col-span-3 space-y-10">
                     <!-- Timer Section -->
                     <div class="flex flex-col items-center">
-                        <StudyTimer v-model:seconds="seconds" />
+                        <StudyTimer
+                            v-model:seconds="seconds"
+                            :initial-seconds="props.existingSession?.duration_minutes
+                                ? props.existingSession.duration_minutes * 60 : 0"
+                            :auto-start="!props.existingSession?.id"
+                        />
                     </div>
 
                     <!-- Description (if any) -->
@@ -139,7 +149,7 @@ const showPreviousNotes = ref(false);
                                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
                                 <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
                             </svg>
-                            Finalizar sessão de estudo
+                            {{ isEditing ? 'Guardar alterações' : 'Finalizar sessão de estudo' }}
                         </button>
                     </div>
 

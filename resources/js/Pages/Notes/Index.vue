@@ -1,8 +1,8 @@
 <script setup>
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
-import { Head, Link } from '@inertiajs/vue3';
+import { Head, Link, router } from '@inertiajs/vue3';
 import Pagination from '@/Components/UI/Pagination.vue';
-import { ref, computed } from 'vue';
+import { ref, computed, onUnmounted } from 'vue';
 
 const props = defineProps({
     notes: {
@@ -14,6 +14,11 @@ const props = defineProps({
         default: () => [],
     },
 });
+
+const loading = ref(false)
+const stopStart = router.on('start', () => { loading.value = true })
+const stopFinish = router.on('finish', () => { loading.value = false })
+onUnmounted(() => { stopStart(); stopFinish() })
 
 const selectedDomain = ref(null);
 
@@ -71,7 +76,20 @@ const formatGroupDate = (dateKey) => {
         </template>
 
         <div class="p-6 pb-20 max-w-5xl mx-auto">
-            <div v-if="notes.data.length === 0" class="flex flex-col items-center justify-center py-20 text-center">
+            <!-- Loading skeleton -->
+            <div v-if="loading" class="space-y-6 animate-pulse">
+                <div v-for="i in 3" :key="i" class="rounded-2xl bg-white p-6 shadow-sm border border-gray-100 space-y-3">
+                    <div class="h-3 w-20 rounded bg-gray-100" />
+                    <div class="h-4 w-2/3 rounded bg-gray-100" />
+                    <div class="space-y-2">
+                        <div class="h-3 w-full rounded bg-gray-50" />
+                        <div class="h-3 w-5/6 rounded bg-gray-50" />
+                        <div class="h-3 w-3/4 rounded bg-gray-50" />
+                    </div>
+                </div>
+            </div>
+
+            <div v-else-if="notes.data.length === 0" class="flex flex-col items-center justify-center py-20 text-center">
                 <div class="h-20 w-20 rounded-full bg-gray-50 flex items-center justify-center mb-6 text-4xl">
                     📝
                 </div>
@@ -85,11 +103,11 @@ const formatGroupDate = (dateKey) => {
                 </Link>
             </div>
 
-            <div v-else-if="groupedNotes.length === 0" class="py-16 text-center">
+            <div v-else-if="groupedNotes.length === 0 && !loading" class="py-16 text-center">
                 <p class="text-sm text-gray-400 italic">Nenhuma nota para este domínio.</p>
             </div>
 
-            <div v-else class="space-y-10">
+            <div v-else-if="!loading" class="space-y-10">
                 <div v-for="([dateKey, notesForDay]) in groupedNotes" :key="dateKey" class="space-y-4">
                     <!-- Date separator -->
                     <div class="flex items-center gap-3">

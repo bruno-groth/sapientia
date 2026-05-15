@@ -46,10 +46,26 @@ class StudyController extends Controller
 
         $concept->status = $status;
 
+        // Pre-fill from existing session when editing same-day
+        $existingSession = null;
+        if ($sessionId = session('editSessionId')) {
+            $existing = \App\Models\StudySession::find($sessionId);
+            if ($existing && $existing->user_id === $user->id) {
+                $existingSession = [
+                    'id'               => $existing->id,
+                    'book_id'          => $existing->book_id,
+                    'duration_minutes' => $existing->duration_minutes,
+                    'notes'            => $existing->notes,
+                    'status'           => $status,
+                ];
+            }
+        }
+
         return Inertia::render('Study/Show', [
-            'concept' => $concept,
-            'books' => $concept->books,
-            'previousNotes' => $previousNotes,
+            'concept'         => $concept,
+            'books'           => $concept->books,
+            'previousNotes'   => $previousNotes,
+            'existingSession' => $existingSession,
         ]);
     }
 

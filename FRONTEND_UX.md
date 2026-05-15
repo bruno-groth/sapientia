@@ -12,7 +12,7 @@
 2. **Contexto sempre visível** — breadcrumbs, progresso e posição na hierarquia presentes em todo o lado
 3. **Ação principal clara** — cada tela tem uma acção primária óbvia e uma só
 4. **Entidades em contexto** — livros, notas e conceitos aparecem quando o utilizador precisa deles, não como listas independentes para gerir
-5. **Identidade visual cultural** — retratos de autores e capas de obras como elementos visuais; âmbar/dourado para referências culturais; branco/off-white como fundo predominante
+5. **Identidade visual cultural** — retratos de autores e capas de obras como elementos visuais; dourado `#C8941A` (primary) para referências culturais e elementos activos; fundo creme `#FAF8F3` como base; Playfair Display (serif) para títulos; sidebar branca com borda subtil
 6. **Progressão visível** — o utilizador deve sempre sentir que está a avançar (streaks, barras de progresso, badges de status)
 7. **Simplicidade** - Não devemos ter poluição na tela, a experiência deve ser fluida e clara.
 ---
@@ -131,13 +131,18 @@ Esta tela é exclusivamente de **configuração da hierarquia**. Não tem secç�
 
 #### Sidebar: Menu "Configuração"
 
+A sidebar é branca (`bg-white border-r border-gray-100`), com logótipo no topo:
+- Emblema circular dourado "S" + "SAPIENTIA" (Playfair Display) + "Estudos Clássicos"
+- Itens activos: fundo dourado/10 + texto dourado
+- Itens inactivos: cinza → cinza escuro ao hover
+
 ```
 Sidebar
 ├── Dashboard
-├── Biblioteca
-├── Notas
-├── Trilhas
 ├── Calendário
+├── Notas
+├── Biblioteca
+├── Trilhas
 ├── Progresso
 └── ⚙ Configuração  ← colapsável
     ├── Todos os Domínios
@@ -191,11 +196,10 @@ Esta tela é **limpa e focada** — sem sidebar, sem distrações.
 │  ─── Notas anteriores ──────────────────────────────────   │
 │  ▶  "A virtude é o meio-termo..." — 3 dias atrás           │
 │                                                             │
-│  ─── Finalizar ─────────────────────────────────────────   │
-│  Marcar como:  [ Em progresso ]  [ ✅ Concluído ]          │
-│  Duração: [  23  ] min  (ou usar timer: 23min)             │
+│  ─── Registar Sessão ───────────────────────────────────── │
+│  Status:  [ Em progresso ▾ ]   Duração: [ 23 ] min         │
 │                                                             │
-│  [ Registrar e Ver Próximo → ]   [ Registrar e Fechar ]      │
+│  [ Finalizar sessão de estudo ]                             │
 └─────────────────────────────────────────────────────────────┘
 ```
 
@@ -212,18 +216,28 @@ Esta tela é **limpa e focada** — sem sidebar, sem distrações.
    - Confirma a duração (auto do timer, ou edita manualmente)
    - Clica **"Finalizar sessão de estudo"**
 
+#### Modo edição (editar sessão do mesmo dia)
+
+- Timer abre **parado** na duração já registada (ex.: `45:00`) — não reinicia do zero
+- Campo duração pré-preenchido com o valor original
+- Clicar Play continua a contar a partir do tempo existente
+- Guardar sem tocar preserva a duração original
+- Header mostra badge "a editar" junto ao nome do conceito
+
 #### O que acontece ao guardar
 
-- Cria `StudySession` (concept, book, duration, date, notes)
+- Cria (ou actualiza) `StudySession` (concept, book, duration, date, notes)
 - Actualiza `UserConceptProgress` (status + mastery_score)
 - Se houver nota → cria `Note` vinculada ao concept
+- Toast notification de confirmação
 - Redireciona para o **Calendário** com o painel do dia automaticamente aberto (`?day=YYYY-MM-DD`)
 - O streak é automaticamente actualizado
 
-#### O que foi removido
+#### O que foi removido / alterado
 
 - ~~"Registrar e Próximo"~~ — o próximo conceito é sugerido pelo Dashboard (StudyQueue), não forçado automaticamente
 - ~~Status e Duração na barra fixa de header/footer~~ — esses controlos estão no corpo da página
+- ~~Botão X navega para `/domains/{id}`~~ — usa `history.back()` para respeitar o contexto de origem
 
 ---
 
@@ -261,7 +275,7 @@ O calendário não é um formulário de registo — é uma **janela para o passa
 #### Elementos
 
 - **3 meses simultâneos** — mês anterior, actual e seguinte
-- **Miniaturas visuais** — cada dia com sessão mostra o retrato do autor ou capa do livro da sessão principal (cor âmbar/dourada para referências culturais)
+- **Miniaturas culturais** — cada dia com sessão mostra o retrato do autor ou capa do livro a 100% de opacidade, cobrindo toda a célula, com overlay gradiente para legibilidade, número do dia sobreposto (canto inferior esquerdo), borda dourada em baixo (`border-b-2 border-primary`) e badge checkmark dourado (canto superior direito). Células sem sessão: fundo branco limpo.
 - **Clique num dia** → expande painel de detalhe na parte inferior com todas as sessões desse dia
 - **Filtro por Domain** — esconde dias que não pertencem ao domínio seleccionado
 - **"Registrar sessão manual"** — botão secundário para casos em que o utilizador estudou fora do Modo de Estudo
@@ -532,21 +546,22 @@ guardar → vincular a concepts no detalhe do livro (opcional)
 
 ## Componentes UI a Criar
 
-| Componente | Usado em | Descrição |
-|---|---|---|
-| `DomainCard.vue` | Domains/Index | Cartão com ícone, progresso, última sessão |
-| `ConceptRow.vue` | Domains/Show | Linha de concept com status, dificuldade, acção |
-| `StudyQueue.vue` | Dashboard | Secção "Estudar Hoje" com queue de concepts (alimentada pela trilha activa ou por `in_progress` + `not_started`) |
-| `StudyTimer.vue` | Study/Show | Cronómetro start/stop + campo manual |
-| `BookCard.vue` | Study/Show, Books/Index | Cartão visual com retrato/capa, seleccionável |
-| `CalendarGrid.vue` | StudySessions/Index | Grade de 3 meses com miniaturas |
-| `CalendarDay.vue` | CalendarGrid | Célula de dia com miniatura e hover |
-| `WeekBar.vue` | Dashboard, Progress/Index | Barra D-S-T-Q-Q-S-S com dias activos |
-| `NoteCard.vue` | Notes/Index | Cartão de nota com vinculo e data |
-| `LearningPathItem.vue` | Planning/Show | Item de trilha com drag handle e status |
-| `ProgressCircle.vue` | ✅ já existe | Círculo SVG animado |
-| `ProgressBar.vue` | ✅ já existe | Barra configurável |
-| `StatsCard.vue` | ✅ já existe | Card de estatística |
+| Componente | Estado | Usado em | Descrição |
+|---|---|---|---|
+| `DomainCard.vue` | ✅ implementado | Domains/Index | Cartão com fundo branco, radial color wash, barra de progresso, última sessão |
+| `ConceptRow.vue` | ✅ implementado | Domains/Show | Linha de concept com status, dificuldade, botão "Iniciar" |
+| `StudyQueue.vue` | ✅ implementado | Dashboard | Secção "Estudar Hoje" com queue de concepts |
+| `StudyTimer.vue` | ✅ implementado | Study/Show | Cronómetro start/stop + campo manual + prop `autoStart` |
+| `BookCard.vue` | ✅ implementado | Study/Show, Books/Index | Cartão visual com retrato/capa, seleccionável |
+| `CalendarGrid.vue` | ✅ implementado | StudySessions/Index | Grade mensal com células culturais (retrato 100%, borda dourada, badge checkmark) |
+| `WeekBar.vue` | ✅ implementado | Dashboard, Progress/Index | Barra S-T-Q-Q-S-S-D com dias activos |
+| `NoteCard.vue` | ✅ implementado | Notes/Index | Cartão de nota com vínculo e data |
+| `LearningPathItem.vue` | ✅ implementado | Planning/Show | Item de trilha com drag handle e status |
+| `ProgressCircle.vue` | ✅ implementado | Dashboard, Progress | Círculo SVG animado (prop `:stroke-width` Number) |
+| `ProgressBar.vue` | ✅ implementado | Domains, Dashboard | Barra configurável |
+| `StatsCard.vue` | ✅ implementado | Dashboard | Card de estatística compacto |
+| `FlashMessages.vue` | ✅ implementado | Múltiplas páginas | Toast/flash de confirmação Inertia |
+| `CalendarDay.vue` | — integrado no `CalendarGrid` | — | Lógica de célula embutida no grid; componente separado não foi necessário |
 
 ---
 

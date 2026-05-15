@@ -4,7 +4,7 @@ import FlashMessages from '@/Components/UI/FlashMessages.vue'
 import CalendarGrid from '@/Components/StudySessions/CalendarGrid.vue'
 import WeekBar from '@/Components/UI/WeekBar.vue'
 import { Head, Link, router, usePage } from '@inertiajs/vue3'
-import { computed, ref, onMounted } from 'vue'
+import { computed, ref, onMounted, onUnmounted } from 'vue'
 
 const props = defineProps({
     month:         String,   // 'YYYY-MM' (central month)
@@ -30,6 +30,11 @@ const nextMonth = computed(() => {
 const monthsToShow = computed(() => {
     return [prevMonth.value, props.month, nextMonth.value]
 })
+
+const loading = ref(false)
+const stopStart = router.on('start', () => { loading.value = true })
+const stopFinish = router.on('finish', () => { loading.value = false })
+onUnmounted(() => { stopStart(); stopFinish() })
 
 function navigate(m) {
     router.get(route('study-sessions.index'), { month: m }, { preserveState: true })
@@ -82,29 +87,51 @@ function totalMinutes(sessions) {
                 <!-- 3-Month Navigation -->
                 <div class="space-y-4">
                     <div class="flex items-center justify-between">
-                        <button @click="navigate(prevMonth)" class="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-gray-400 shadow-sm border border-gray-100 hover:text-gray-600 transition-all">
+                        <button @click="navigate(prevMonth)" :disabled="loading" class="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-gray-400 shadow-sm border border-gray-100 hover:text-gray-600 transition-all disabled:opacity-40">
                             <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="3" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5 8.25 12l7.5-7.5" />
                             </svg>
                         </button>
-                        
-                        <div class="flex-1 grid grid-cols-1 md:grid-cols-3 gap-8 px-4">
+
+                        <!-- Loading skeleton -->
+                        <div v-if="loading" class="flex-1 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 px-4">
+                            <div v-for="i in 3" :key="i" class="space-y-3 animate-pulse" :class="{ 'hidden md:block': i === 1, 'hidden lg:block': i === 3 }">
+                                <div class="h-4 w-24 rounded bg-gray-100 mx-auto" />
+                                <div class="grid grid-cols-7 gap-1">
+                                    <div v-for="j in 35" :key="j" class="aspect-square rounded-lg bg-gray-50" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div v-else class="flex-1 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 px-4">
                             <CalendarGrid
-                                v-for="m in monthsToShow"
+                                v-for="(m, idx) in monthsToShow"
                                 :key="m"
                                 :month="m"
                                 :sessions-by-day="sessionsByDay"
-                                class="hidden md:block first:block last:hidden lg:last:block"
-                                :class="{ 'md:block': m === month }"
+                                :class="{
+                                    'hidden md:block': idx === 0,
+                                    'hidden lg:block': idx === 2,
+                                }"
                                 @select-day="selectDay"
                             />
                         </div>
 
-                        <button @click="navigate(nextMonth)" class="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-gray-400 shadow-sm border border-gray-100 hover:text-gray-600 transition-all">
+                        <button @click="navigate(nextMonth)" :disabled="loading" class="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-gray-400 shadow-sm border border-gray-100 hover:text-gray-600 transition-all disabled:opacity-40">
                             <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="3" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
                             </svg>
                         </button>
+                    </div>
+
+                    <!-- Empty state when no sessions exist at all -->
+                    <div v-if="!loading && Object.keys(sessionsByDay).length === 0" class="flex flex-col items-center justify-center py-12 text-center">
+                        <div class="h-16 w-16 rounded-full bg-gray-50 flex items-center justify-center mb-4 text-3xl">📅</div>
+                        <p class="text-sm font-bold text-gray-500 mb-1">Nenhuma sessão este mês</p>
+                        <p class="text-xs text-gray-400 mb-6">Comece a estudar um conceito para ver o seu histórico aqui.</p>
+                        <Link :href="route('domains.index')" class="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-white hover:bg-blue-600 shadow-md transition-all">
+                            Ver Mapa do Conhecimento
+                        </Link>
                     </div>
                 </div>
 

@@ -5,8 +5,9 @@ applyTo: '**'
 # IMPLEMENTATION AGENT — Sapientia
 
 Project: Sapientia
-Type: Multi-tenant SaaS knowledge management system (PKM)
-Target: Individuals and organizations that structure and track their learning
+Type: Multi-tenant SaaS knowledge management system (PKM) — "Duolingo de qualquer conhecimento"
+Target: Individuals who want to structure, track and progressively master any field of knowledge
+Visual identity: cultural/classical aesthetic — gold primary (#C8941A), cream background (#FAF8F3), Playfair Display headings, white sidebar
 
 You are a Senior Software Architect specialized in:
 - Laravel 11
@@ -71,17 +72,28 @@ resources/js/
 ├── app.js
 ├── bootstrap.js
 ├── Layouts/
-│   └── AuthenticatedLayout.vue
+│   └── AuthenticatedLayout.vue      (white sidebar, gold logo, cream bg)
 ├── Pages/
 │   ├── Auth/
-│   ├── Dashboard.vue
+│   ├── Dashboard.vue                (briefing diário + StudyQueue)
 │   ├── Profile/
 │   ├── Users/
 │   ├── Admin/
-│   └── (domain pages — to be defined per SAPIENTIA.md)
+│   ├── Knowledge/Domains/           (Index grid, Show config, Create, Edit)
+│   ├── Study/Show.vue               (Study Mode — tela focada sem sidebar)
+│   ├── StudySessions/Index.vue      (Calendário 3 meses)
+│   ├── Notes/                       (Index, Show, Create, Edit)
+│   ├── Books/                       (Index visual grid, Show, Create, Edit)
+│   ├── Planning/                    (Index lista trilhas, Show detalhe)
+│   └── Progress/Index.vue
 ├── Components/
-│   ├── UI/           (design system — Button, Input, Card, Modal, Table, Badge…)
-│   └── (domain components — to be defined)
+│   ├── UI/                          (FlashMessages, ProgressCircle, ProgressBar,
+│   │                                 StatsCard, WeekBar, Toast…)
+│   ├── Knowledge/                   (DomainCard, ConceptRow, StudyTimer)
+│   ├── Books/                       (BookCard)
+│   ├── StudySessions/               (CalendarGrid)
+│   ├── Notes/                       (NoteCard)
+│   └── Planning/                    (LearningPathItem)
 └── Composables/
     └── (reusable composables)
 ```
@@ -145,30 +157,37 @@ app/
 
 # 🌐 FRONTEND
 
-## Design System (design-system.MD)
+## Design System
 
 ```json
 {
   "palette": {
-    "primary": "#2D7DF6",
-    "secondary": "#1E293B",
-    "accent": "#38BDF8",
-    "background": "#F9FAFB",
+    "primary": "#C8941A",
+    "primary_range": "50–900 (dourado/âmbar)",
+    "secondary": "#334155",
+    "secondary_range": "50–900 (slate cinza)",
+    "cream": "#FAF8F3",
+    "cream_dark": "#F0EBE1",
+    "accent": "#C8941A",
+    "background": "#FAF8F3",
     "success": "#10B981",
     "error": "#EF4444",
     "warning": "#F59E0B"
   },
   "typography": {
-    "font_primary": "Inter, sans-serif",
-    "font_secondary": "Poppins, sans-serif"
+    "font_sans": "Inter, sans-serif",
+    "font_heading": "Playfair Display, Georgia, serif"
   },
   "components": {
-    "buttons": { "radius": "8px" },
-    "cards": { "radius": "12px", "shadow": "0 2px 8px rgba(0,0,0,0.08)" },
-    "inputs": { "border_radius": "6px", "border_color": "#CBD5E1", "focus": "#2D7DF6" }
+    "buttons": { "radius": "12px", "primary_bg": "#C8941A", "primary_text": "white" },
+    "cards": { "radius": "16px", "shadow": "card (0 1px 3px rgb(0 0 0 / 0.06))", "bg": "white" },
+    "inputs": { "border_radius": "12px", "border_color": "#E5E7EB", "focus": "#C8941A" },
+    "sidebar": { "bg": "white", "border": "border-r border-gray-100", "active": "bg-primary/10 text-primary" }
   }
 }
 ```
+
+> A cor primária é **dourado** `#C8941A` — nunca azul. O fundo é **creme** `#FAF8F3` — nunca cinza frio `#F9FAFB`. Títulos e logótipo usam **Playfair Display** (serif clássico).
 
 ## Frontend Rules
 - Vue 3 Composition API (`<script setup>`) ALWAYS

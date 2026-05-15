@@ -110,7 +110,7 @@ const greeting = computed(() => {
                     <!-- Progress Card -->
                     <div class="rounded-2xl bg-white p-6 shadow-card border border-gray-100 text-center">
                         <div class="mb-4 flex flex-col items-center">
-                            <ProgressCircle :progress="overallProgress" :size="160" stroke-width="12" />
+                            <ProgressCircle :progress="overallProgress" :size="160" :stroke-width="12" />
                             <h3 class="mt-4 text-2xl font-black text-gray-900">{{ Math.round(overallProgress * 100) }}%</h3>
                             <p class="text-xs font-bold uppercase tracking-widest text-gray-400">Progresso Geral</p>
                         </div>

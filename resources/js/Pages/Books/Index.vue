@@ -1,8 +1,9 @@
 <script setup>
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
-import { Head, Link } from '@inertiajs/vue3';
+import { Head, Link, router } from '@inertiajs/vue3';
 import Pagination from '@/Components/UI/Pagination.vue';
 import BookCard from '@/Components/Books/BookCard.vue';
+import { ref, onUnmounted } from 'vue';
 
 defineProps({
     books: {
@@ -10,6 +11,11 @@ defineProps({
         required: true,
     },
 });
+
+const loading = ref(false)
+const stopStart = router.on('start', () => { loading.value = true })
+const stopFinish = router.on('finish', () => { loading.value = false })
+onUnmounted(() => { stopStart(); stopFinish() })
 </script>
 
 <template>
@@ -44,6 +50,14 @@ defineProps({
                 >
                     Adicionar Livro
                 </Link>
+            </div>
+
+            <div v-else-if="loading" class="grid grid-cols-2 gap-6 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 animate-pulse">
+                <div v-for="i in 6" :key="i" class="flex flex-col gap-2">
+                    <div class="aspect-[2/3] w-full rounded-xl bg-gray-100" />
+                    <div class="h-3 w-3/4 rounded bg-gray-100" />
+                    <div class="h-3 w-1/2 rounded bg-gray-50" />
+                </div>
             </div>
 
             <div v-else>

@@ -1,15 +1,25 @@
 <script setup>
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
-import { Link } from '@inertiajs/vue3';
-import { Head } from '@inertiajs/vue3';
+import { Link, Head, router } from '@inertiajs/vue3';
 import Pagination from '@/Components/UI/Pagination.vue';
 import DomainCard from '@/Components/UI/DomainCard.vue';
+import { computed, ref, onUnmounted } from 'vue';
 
-defineProps({
-    domains: {
-        type: Object,
-        required: true,
-    },
+const props = defineProps({
+    domains: { type: Object, required: true },
+});
+
+const loading = ref(false)
+const stopStart = router.on('start', () => { loading.value = true })
+const stopFinish = router.on('finish', () => { loading.value = false })
+onUnmounted(() => { stopStart(); stopFinish() })
+
+const gridClass = computed(() => {
+    const n = props.domains.data.length;
+    if (n === 1) return 'grid-cols-1 max-w-sm mx-auto';
+    if (n === 2) return 'grid-cols-1 sm:grid-cols-2 max-w-2xl mx-auto';
+    if (n === 3) return 'grid-cols-1 sm:grid-cols-3 max-w-4xl mx-auto';
+    return 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4';
 });
 </script>
 
@@ -51,8 +61,26 @@ defineProps({
                 </Link>
             </div>
 
+            <!-- Loading skeleton -->
+            <div v-else-if="loading" class="grid gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
+                <div v-for="i in 3" :key="i" class="rounded-2xl bg-white p-6 shadow-sm border border-gray-100 animate-pulse space-y-4">
+                    <div class="flex items-start gap-3">
+                        <div class="h-11 w-11 rounded-xl bg-gray-100 flex-shrink-0" />
+                        <div class="space-y-2 flex-1">
+                            <div class="h-4 w-3/4 rounded bg-gray-100" />
+                            <div class="h-3 w-1/2 rounded bg-gray-50" />
+                        </div>
+                    </div>
+                    <div class="h-1.5 w-full rounded-full bg-gray-100" />
+                    <div class="flex justify-between">
+                        <div class="h-3 w-16 rounded bg-gray-50" />
+                        <div class="h-3 w-8 rounded bg-gray-50" />
+                    </div>
+                </div>
+            </div>
+
             <!-- Domain grid -->
-            <div v-else class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            <div v-else class="grid gap-6" :class="gridClass">
                 <DomainCard
                     v-for="domain in domains.data"
                     :key="domain.id"

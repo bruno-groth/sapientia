@@ -77,9 +77,15 @@ class StudySessionController extends Controller
             ->with('success', 'Sessão de estudo registada.');
     }
 
-    public function edit(StudySession $studySession): Response
+    public function edit(StudySession $studySession): Response|RedirectResponse
     {
         $this->authorize('update', $studySession);
+
+        // Same-day session → reopen Study Mode with prefilled data
+        if ($studySession->date->isToday()) {
+            return redirect()->route('concepts.study', $studySession->concept_id)
+                ->with('editSessionId', $studySession->id);
+        }
 
         return Inertia::render('StudySessions/Edit', [
             'session'  => $studySession,

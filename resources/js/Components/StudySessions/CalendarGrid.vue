@@ -53,13 +53,13 @@ const getThumbnail = (sessions) => {
 
 <template>
     <div class="calendar-grid">
-        <h4 class="mb-4 text-center text-sm font-bold uppercase tracking-widest text-gray-400 capitalize">
+        <h4 class="mb-4 text-center text-sm font-bold uppercase tracking-widest text-primary capitalize">
             {{ monthLabel }}
         </h4>
 
         <div class="grid grid-cols-7 mb-2">
-            <div v-for="d in ['S','T','Q','Q','S','S','D']" :key="d"
-                 class="text-center text-[10px] font-black text-gray-300 py-1">
+            <div v-for="(d, i) in ['S','T','Q','Q','S','S','D']" :key="i"
+                 class="text-center text-[10px] font-black text-gray-400 py-1">
                 {{ d }}
             </div>
         </div>
@@ -68,42 +68,52 @@ const getThumbnail = (sessions) => {
             <!-- Empty cells -->
             <div v-for="i in firstWeekday" :key="'e' + i" class="aspect-square" />
 
-            <!-- Day cells -->
-            <div
-                v-for="day in daysInMonth"
-                :key="day"
-                class="group relative aspect-square flex items-center justify-center rounded-lg border border-gray-50 bg-white transition-all overflow-hidden"
-                :class="[
-                    getDaySessions(day).length > 0 ? 'cursor-pointer hover:shadow-md hover:z-10' : 'text-gray-300',
-                    dateKey(day) === today ? 'ring-2 ring-primary/40 ring-inset' : ''
-                ]"
-                @click="getDaySessions(day).length > 0 && emit('selectDay', { day, sessions: getDaySessions(day), date: dateKey(day) })"
-            >
-                <!-- Thumbnail background -->
-                <div v-if="getDaySessions(day).length > 0" class="absolute inset-0 z-0">
+            <!-- Day cells with sessions — cultural portrait style -->
+            <template v-for="day in daysInMonth" :key="day">
+                <!-- Cell WITH sessions -->
+                <div
+                    v-if="getDaySessions(day).length > 0"
+                    class="group relative aspect-square rounded-lg overflow-hidden border-b-2 border-primary cursor-pointer hover:shadow-lg hover:z-10 transition-all"
+                    :class="dateKey(day) === today ? 'ring-2 ring-primary ring-inset' : ''"
+                    @click="emit('selectDay', { day, sessions: getDaySessions(day), date: dateKey(day) })"
+                >
+                    <!-- Portrait at 100% opacity -->
                     <img
                         v-if="getThumbnail(getDaySessions(day))"
                         :src="getThumbnail(getDaySessions(day))"
-                        class="h-full w-full object-cover opacity-40 group-hover:opacity-60 transition-opacity"
+                        class="h-full w-full object-cover transition-transform group-hover:scale-105"
                     />
+                    <!-- Fallback: amber tint -->
                     <div v-else class="h-full w-full bg-amber-50 group-hover:bg-amber-100 transition-colors" />
+
+                    <!-- Gradient overlay for legibility -->
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent" />
+
+                    <!-- Day number — bottom left -->
+                    <span class="absolute bottom-1 left-1.5 text-[10px] font-bold text-white/90 z-10 leading-none">{{ day }}</span>
+
+                    <!-- Checkmark badge — top right -->
+                    <div class="absolute top-1 right-1 h-4 w-4 rounded-full bg-primary/90 flex items-center justify-center z-10 shadow-sm">
+                        <svg class="h-2.5 w-2.5 text-white" fill="none" viewBox="0 0 24 24" stroke-width="3" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
+                        </svg>
+                    </div>
+
+                    <!-- Multi-session count badge — bottom right -->
+                    <div v-if="getDaySessions(day).length > 1" class="absolute bottom-1 right-1 z-10">
+                        <span class="text-[9px] font-black text-white/70">×{{ getDaySessions(day).length }}</span>
+                    </div>
                 </div>
 
-                <!-- Day number -->
-                <span 
-                    class="relative z-10 text-[11px] font-bold"
-                    :class="[
-                        getDaySessions(day).length > 0 ? 'text-gray-900 group-hover:scale-125 transition-transform' : 'text-gray-200'
-                    ]"
+                <!-- Cell WITHOUT sessions -->
+                <div
+                    v-else
+                    class="group relative aspect-square rounded-lg border border-gray-50 bg-white flex items-center justify-center transition-all"
+                    :class="dateKey(day) === today ? 'ring-2 ring-primary/40 ring-inset' : ''"
                 >
-                    {{ day }}
-                </span>
-
-                <!-- Indicator dots -->
-                <div v-if="getDaySessions(day).length > 1" class="absolute bottom-1 right-1 z-10 flex gap-0.5">
-                    <div v-for="n in Math.min(getDaySessions(day).length, 3)" :key="n" class="h-1 w-1 rounded-full bg-primary" />
+                    <span class="text-[11px] font-medium text-gray-200">{{ day }}</span>
                 </div>
-            </div>
+            </template>
         </div>
     </div>
 </template>
