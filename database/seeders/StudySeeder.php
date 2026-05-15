@@ -32,22 +32,22 @@ class StudySeeder extends Seeder
         // ─── Books ────────────────────────────────────────────────────────
         $books = [
             ['title' => 'A República', 'author' => 'Platão', 'year' => -380,
-             'cover_url' => 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/8d/Plato_Pio-Clementino_Inv305.jpg/240px-Plato_Pio-Clementino_Inv305.jpg'],
+             'cover_url' => '/images/books/platao.jpg'],
             ['title' => 'Ética a Nicômaco', 'author' => 'Aristóteles', 'year' => -350,
-             'cover_url' => 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ae/Aristotle_Altemps_Inv8575.jpg/240px-Aristotle_Altemps_Inv8575.jpg'],
+             'cover_url' => '/images/books/aristoteles.jpg'],
             ['title' => 'Assim Falou Zaratustra', 'author' => 'Friedrich Nietzsche', 'year' => 1883,
-             'cover_url' => 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/Nietzsche187a.jpg/240px-Nietzsche187a.jpg'],
+             'cover_url' => '/images/books/nietzsche.jpg'],
             ['title' => 'Meditações', 'author' => 'Marco Aurélio', 'year' => 180,
-             'cover_url' => 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/ec/MSR-ra-1-1-DM.jpg/240px-MSR-ra-1-1-DM.jpg'],
+             'cover_url' => '/images/books/marco_aurelio.jpg'],
             ['title' => 'A Riqueza das Nações', 'author' => 'Adam Smith', 'year' => 1776,
-             'cover_url' => null],
+             'cover_url' => '/images/books/adam_smith.jpg'],
             ['title' => 'O Capital', 'author' => 'Karl Marx', 'year' => 1867,
-             'cover_url' => 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d4/Karl_Marx_001.jpg/240px-Karl_Marx_001.jpg'],
+             'cover_url' => '/images/books/karl_marx.jpg'],
         ];
 
         $bookModels = [];
         foreach ($books as $b) {
-            $bookModels[] = Book::firstOrCreate(
+            $bookModels[] = Book::updateOrCreate(
                 ['tenant_id' => $tenant->id, 'title' => $b['title']],
                 array_merge($b, ['tenant_id' => $tenant->id])
             );

@@ -1,6 +1,6 @@
-# Base Multitenancy — Laravel + Inertia + Vue 3
+# Sapientia — Sistema de Gestão do Conhecimento
 
-A production-ready starter template for building SaaS applications with single-database multitenancy.
+Multi-tenant SaaS platform for structured, culturally-rich personal knowledge management (PKM). Think Duolingo for any field of knowledge — guided study, visual calendar, progress tracking.
 
 ## Stack
 
@@ -15,17 +15,26 @@ A production-ready starter template for building SaaS applications with single-d
 | Queues | Redis + Laravel Horizon |
 | Testing | PHPUnit |
 
-## What's Included
+## Features
 
-- **Multitenancy**: Every business model has `tenant_id` enforced via `BelongsToTenant` trait and `TenantScope` global scope. Tenant resolved from domain/subdomain/session.
-- **Auth**: Registration, login, password reset (Laravel Breeze + Inertia).
-- **Roles & Permissions**: `super-admin` role pre-seeded, bypasses all permission checks. Ready to add more roles via `RolesAndPermissionsSeeder`.
-- **Module System**: Tenants can enable/disable feature modules (`analytics`, `api_access`, `advanced_features`). Extend in `Tenant::FEATURE_MODULES`.
-- **Example Resource**: `Post` model with full CRUD (model, migration, policy, form requests, controller, 4 Vue pages).
-- **Admin Panel**: SaaS admin area for managing tenants (create, edit, delete, toggle modules). Restricted to `super-admin`.
-- **User Management**: Per-tenant user management with role assignment.
-- **Queues & Horizon**: Redis-backed job queues with Horizon dashboard at `/horizon`.
-- **Design System**: Tailwind-based with consistent color palette and component library in `Components/UI/`.
+- **Knowledge Map** — hierarchical structure: Domain → Subdomain → Topic → Concept. Visual grid of domain cards with radial color wash and progress bars.
+- **Study Mode** — focused, sidebar-free study page with live timer, book reference selection, markdown note area, and one-click session recording.
+- **Study Calendar** — 3 months side-by-side. Each day with a session shows the author portrait or book cover at 100% opacity, with gold bottom border and checkmark badge.
+- **Dashboard (Daily Briefing)** — StudyQueue at the top showing what to study next (active learning path or `in_progress` concepts first), progress circles, streak bar.
+- **Learning Paths** — ordered sequences of concepts. The active path feeds the Dashboard StudyQueue.
+- **Notes (Knowledge Diary)** — notes created during Study Mode automatically appear here, grouped by date, filterable by domain.
+- **Library** — visual grid of books and works used as references. Book covers served locally from `public/images/books/`.
+- **Progress** — overall progress circle + per-domain breakdown + weekly activity bar.
+- **Streaks** — consecutive study day tracking with best streak history.
+- **Multitenancy** — complete data isolation per tenant (via `tenant_id` + `BelongsToTenant` trait).
+
+## Visual Identity
+
+- **Primary color:** dourado `#C8941A` — buttons, active nav, cultural borders, badges
+- **Background:** creme `#FAF8F3` — replaces generic off-white gray
+- **Sidebar:** white with subtle right border, gold "S" emblem logo, "SAPIENTIA · Estudos Clássicos"
+- **Typography:** Inter (body) + Playfair Display (headings, logo — classical serif)
+- **Cultural elements:** author portraits and book covers as full-bleed calendar cell backgrounds, amber/gold tones
 
 ## Quick Start
 
@@ -42,6 +51,15 @@ Default credentials (from `DatabaseSeeder`):
 - **Super Admin**: `admin@demo.com` / `password`
 - **Regular User**: `user@demo.com` / `password`
 - **Tenant**: `demo.localhost` (add to `/etc/hosts`: `127.0.0.1 demo.localhost`)
+
+## Seeding Demo Data
+
+```bash
+# Seed knowledge structure + books + study sessions
+./vendor/bin/sail artisan db:seed --class=StudySeeder
+```
+
+The seeder creates 6 classical books with local portraits (`platao.jpg`, `aristoteles.jpg`, `nietzsche.jpg`, `marco_aurelio.jpg`, `adam_smith.jpg`, `karl_marx.jpg`) and 90 days of study session history.
 
 ## Adding a New Tenant-Scoped Model
 
@@ -62,38 +80,6 @@ class MyModel extends Model
 
 See `docs/MULTITENANCY_QUICK_START.md` for full details.
 
-## Adding Roles & Permissions
-
-Edit `database/seeders/RolesAndPermissionsSeeder.php`:
-
-```php
-Permission::firstOrCreate(['name' => 'manage-posts']);
-$adminRole = Role::firstOrCreate(['name' => 'admin']);
-$adminRole->givePermissionTo('manage-posts');
-```
-
-Then assign in seeders or at runtime:
-```php
-$user->assignRole('admin');
-```
-
-## Adding Feature Modules
-
-In `app/Models/Tenant.php`, add to `FEATURE_MODULES`:
-```php
-const FEATURE_MODULES = [
-    'my_module' => 'My Module Label',
-    // ...
-];
-```
-
-Gate routes with the `module` middleware:
-```php
-Route::middleware(['module:my_module'])->group(function () {
-    Route::resource('my-resource', MyResourceController::class);
-});
-```
-
 ## Running Tests
 
 ```bash
@@ -110,8 +96,13 @@ Access at `http://localhost/horizon` (super-admin only).
 
 ## Docs
 
-- `docs/MULTITENANCY_QUICK_START.md` — How to add tenant-scoped models
-- `docs/MULTITENANCY_SINGLE_DATABASE_SETUP.md` — Full multitenancy setup details
-- `AUTHORIZATION_SETUP.md` — Roles, permissions, and middleware
-- `REDIS_HORIZON_SETUP.md` — Queue and Horizon configuration
-- `design-system.MD` — Colors, fonts, and component guidelines
+| Document | Content |
+|----------|---------|
+| `SAPIENTIA.md` | Full product spec: data model, flows, business rules |
+| `FRONTEND_UX.md` | UX specification: flows, mockups, component list |
+| `TASKS.md` | Implementation roadmap and decision log |
+| `AUTHORIZATION_SETUP.md` | Roles, permissions, and middleware |
+| `REDIS_HORIZON_SETUP.md` | Queue and Horizon configuration |
+| `docs/MULTITENANCY_QUICK_START.md` | How to add tenant-scoped models |
+| `docs/MULTITENANCY_SINGLE_DATABASE_SETUP.md` | Full multitenancy setup details |
+| `.github/instructions/agent.instructions.md` | AI agent implementation guidelines |

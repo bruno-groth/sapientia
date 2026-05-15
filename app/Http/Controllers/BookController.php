@@ -46,7 +46,11 @@ class BookController extends Controller
     {
         $this->authorize('view', $book);
 
-        $book->load(['concepts.topic.subdomain.domain']);
+        $book->load([
+            'concepts.topic.subdomain.domain',
+            'studySessions' => fn($q) => $q->whereNotNull('notes')->orderByDesc('date')->limit(10),
+            'studySessions.concept'
+        ]);
 
         return Inertia::render('Books/Show', [
             'book' => $book,

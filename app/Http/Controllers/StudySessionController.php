@@ -25,10 +25,13 @@ class StudySessionController extends Controller
         $this->authorize('viewAny', StudySession::class);
 
         $month     = $request->get('month', now()->format('Y-m'));
-        $startDate = Carbon::parse($month . '-01')->startOfMonth();
-        $endDate   = $startDate->copy()->endOfMonth();
+        $centralDate = Carbon::parse($month . '-01');
+        
+        // Load sessions for 3 months (previous, current, next)
+        $startDate = $centralDate->copy()->subMonth()->startOfMonth();
+        $endDate   = $centralDate->copy()->addMonth()->endOfMonth();
 
-        $sessions = StudySession::with(['concept.topic.subdomain', 'book'])
+        $sessions = StudySession::with(['concept.topic.subdomain.domain', 'book'])
             ->where('user_id', $request->user()->id)
             ->whereBetween('date', [$startDate, $endDate])
             ->orderBy('date')
@@ -42,6 +45,7 @@ class StudySessionController extends Controller
             'sessionsByDay' => $sessions,
             'currentStreak' => $this->streakService->currentStreak($user),
             'bestStreak'    => $this->streakService->bestStreak($user),
+            'activeDays'    => $this->streakService->activeDaysInWeek($user),
         ]);
     }
 
@@ -73,9 +77,15 @@ class StudySessionController extends Controller
             ->with('success', 'Sessão de estudo registada.');
     }
 
-    public function edit(StudySession $studySession): Response
+    public function edit(StudySession $studySession): Response|RedirectResponse
     {
         $this->authorize('update', $studySession);
+
+        // Same-day session → reopen Study Mode with prefilled data
+        if ($studySession->date->isToday()) {
+            return redirect()->route('concepts.study', $studySession->concept_id)
+                ->with('editSessionId', $studySession->id);
+        }
 
         return Inertia::render('StudySessions/Edit', [
             'session'  => $studySession,

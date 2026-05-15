@@ -36,12 +36,12 @@ function submit() {
 </script>
 
 <template>
-    <Head title="Registar Sessão" />
+    <Head title="Registrar Sessão" />
     <AuthenticatedLayout>
         <template #header>
             <div class="flex items-center gap-3">
                 <Link :href="route('study-sessions.index')" class="text-gray-400 hover:text-gray-600">←</Link>
-                <h2 class="text-xl font-semibold text-gray-800">Registar Sessão de Estudo</h2>
+                <h2 class="text-xl font-semibold text-gray-800">Registrar Sessão de Estudo</h2>
             </div>
         </template>
 

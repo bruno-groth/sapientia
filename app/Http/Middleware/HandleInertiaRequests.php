@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\Domain;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -59,6 +60,13 @@ class HandleInertiaRequests extends Middleware
                 'success' => fn () => $request->session()->get('success'),
                 'error' => fn () => $request->session()->get('error'),
             ],
+            'configDomains' => fn () => $user
+                ? Domain::where('tenant_id', $user->tenant_id)
+                    ->where('is_active', true)
+                    ->orderBy('name')
+                    ->get(['id', 'name', 'icon', 'color'])
+                    ->toArray()
+                : [],
         ];
     }
 }
