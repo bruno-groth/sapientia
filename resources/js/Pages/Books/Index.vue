@@ -23,17 +23,9 @@ onUnmounted(() => { stopStart(); stopFinish() })
 
     <AuthenticatedLayout>
         <template #header>
-            <div class="flex items-center justify-between">
-                <div>
-                    <h1 class="text-xl font-bold text-gray-900">As Minhas Referências</h1>
-                    <p class="text-xs text-gray-500">Obras e autores que fundamentam o seu conhecimento</p>
-                </div>
-                <Link
-                    :href="route('books.create')"
-                    class="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-white shadow-md hover:bg-blue-600 transition-all"
-                >
-                    + Adicionar Obra
-                </Link>
+            <div>
+                <h1 class="text-xl font-bold text-gray-900">As Minhas Referências</h1>
+                <p class="text-xs text-gray-500">Obras e autores que fundamentam o seu conhecimento</p>
             </div>
         </template>
 
@@ -67,6 +59,16 @@ onUnmounted(() => { stopStart(); stopFinish() })
                         :key="book.id"
                         :book="book"
                     />
+                    <!-- Add book card -->
+                    <Link
+                        :href="route('books.create')"
+                        class="group flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-gray-200 transition-all hover:border-primary/40 hover:bg-primary/5 aspect-[2/3]"
+                    >
+                        <svg class="h-8 w-8 text-gray-300 group-hover:text-primary transition-colors" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                        </svg>
+                        <p class="mt-2 text-[10px] font-bold text-gray-300 group-hover:text-primary transition-colors">Adicionar</p>
+                    </Link>
                 </div>
 
                 <Pagination v-if="books.last_page > 1" :links="books.links" class="mt-12" />

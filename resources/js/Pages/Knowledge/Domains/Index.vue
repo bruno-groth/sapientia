@@ -28,20 +28,9 @@ const gridClass = computed(() => {
 
     <AuthenticatedLayout>
         <template #header>
-            <div class="flex items-center justify-between">
-                <div>
-                    <h1 class="text-xl font-bold text-gray-900">Mapa do Conhecimento</h1>
-                    <p class="text-xs text-gray-500">Explore e gerencie as suas áreas de estudo</p>
-                </div>
-                <Link
-                    :href="route('domains.create')"
-                    class="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-bold text-white shadow-sm hover:bg-blue-600 transition-all"
-                >
-                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="3" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
-                    </svg>
-                    Novo Domínio
-                </Link>
+            <div>
+                <h1 class="text-xl font-bold text-gray-900">Mapa do Conhecimento</h1>
+                <p class="text-xs text-gray-500">Explore e gerencie as suas áreas de estudo</p>
             </div>
         </template>
 
@@ -80,12 +69,24 @@ const gridClass = computed(() => {
             </div>
 
             <!-- Domain grid -->
-            <div v-else class="grid gap-6" :class="gridClass">
+            <div v-else class="grid gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                 <DomainCard
                     v-for="domain in domains.data"
                     :key="domain.id"
                     :domain="domain"
                 />
+                <!-- Add domain card -->
+                <Link
+                    :href="route('domains.create')"
+                    class="group flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-gray-200 p-8 text-center transition-all hover:border-primary/40 hover:bg-primary/5 min-h-[160px]"
+                >
+                    <div class="flex h-12 w-12 items-center justify-center rounded-xl border-2 border-dashed border-gray-200 group-hover:border-primary/40 transition-colors mb-3">
+                        <svg class="h-6 w-6 text-gray-300 group-hover:text-primary transition-colors" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                        </svg>
+                    </div>
+                    <p class="text-sm font-bold text-gray-400 group-hover:text-primary transition-colors">Novo Domínio</p>
+                </Link>
             </div>
 
             <Pagination v-if="domains.last_page > 1" :links="domains.links" class="mt-8" />

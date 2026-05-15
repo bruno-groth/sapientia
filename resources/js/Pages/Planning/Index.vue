@@ -29,17 +29,9 @@ const deletePath = (path) => {
 
     <AuthenticatedLayout>
         <template #header>
-            <div class="flex items-center justify-between">
-                <div>
-                    <h1 class="text-xl font-bold text-gray-900">Trilhas de Estudo</h1>
-                    <p class="text-xs text-gray-500">Planos de estudo sequenciais para os seus objectivos</p>
-                </div>
-                <button
-                    @click="showCreate = !showCreate"
-                    class="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-white shadow-md hover:bg-blue-600 transition-all"
-                >
-                    + Nova Trilha
-                </button>
+            <div>
+                <h1 class="text-xl font-bold text-gray-900">Trilhas de Estudo</h1>
+                <p class="text-xs text-gray-500">Planos de estudo sequenciais para os seus objectivos</p>
             </div>
         </template>
 
@@ -91,7 +83,7 @@ const deletePath = (path) => {
             </div>
 
             <!-- Path cards -->
-            <div v-else class="space-y-4">
+            <div v-if="paths.length > 0" class="space-y-4">
                 <Link
                     v-for="path in paths"
                     :key="path.id"
@@ -140,6 +132,18 @@ const deletePath = (path) => {
                         </div>
                     </div>
                 </Link>
+
+                <!-- Add path card -->
+                <button
+                    v-if="!showCreate"
+                    @click="showCreate = true"
+                    class="group flex w-full items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-gray-200 py-5 text-sm font-bold text-gray-400 transition-all hover:border-primary/40 hover:text-primary hover:bg-primary/5"
+                >
+                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                    </svg>
+                    Nova Trilha
+                </button>
             </div>
         </div>
     </AuthenticatedLayout>

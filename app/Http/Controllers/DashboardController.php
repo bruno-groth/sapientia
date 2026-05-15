@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\LearningPath;
 use App\Models\StudySession;
 use App\Services\ProgressService;
 use App\Services\StreakService;
@@ -29,7 +30,12 @@ class DashboardController extends Controller
             ->limit(5)
             ->get();
 
+        $hasActivePath = LearningPath::where('user_id', $user->id)
+            ->where('is_active', true)
+            ->exists();
+
         return Inertia::render('Dashboard', [
+            'hasActivePath'     => $hasActivePath,
             'studyQueue'        => $this->progressService->studyQueue($user),
             'domainProgress'    => $this->progressService->domainProgress($user),
             'overallProgress'   => $this->progressService->overallProgress($user),

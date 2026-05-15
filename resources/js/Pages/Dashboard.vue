@@ -13,6 +13,7 @@ const user   = computed(() => page.props.auth?.user)
 const tenant = computed(() => page.props.tenant)
 
 const props = defineProps({
+    hasActivePath:     { type: Boolean, default: false },
     studyQueue:        { type: Array, default: () => [] },
     domainProgress:    { type: Array, default: () => [] },
     overallProgress:   { type: Number, default: 0 },
@@ -56,7 +57,7 @@ const greeting = computed(() => {
                 <!-- Left Column: Study Queue & Recent -->
                 <div class="lg:col-span-2 space-y-8">
                     <!-- Study Queue -->
-                    <StudyQueue :queue="studyQueue" />
+                    <StudyQueue :queue="studyQueue" :has-active-path="hasActivePath" />
 
                     <!-- Recent sessions -->
                     <div class="space-y-4">

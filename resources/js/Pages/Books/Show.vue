@@ -1,6 +1,7 @@
 <script setup>
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import { Head, Link, router } from '@inertiajs/vue3';
+import { ref, onMounted, onUnmounted } from 'vue';
 
 const props = defineProps({
     book: {
@@ -8,6 +9,11 @@ const props = defineProps({
         required: true,
     },
 });
+
+const showBookMenu = ref(false);
+const closeBookMenu = () => { showBookMenu.value = false; };
+onMounted(() => document.addEventListener('click', closeBookMenu));
+onUnmounted(() => document.removeEventListener('click', closeBookMenu));
 
 const confirmDelete = () => {
     if (confirm('Remover este livro da biblioteca?')) {
@@ -33,19 +39,36 @@ const confirmDelete = () => {
                         <p class="text-xs text-gray-500">{{ book.author }}</p>
                     </div>
                 </div>
-                <div class="flex items-center gap-2">
-                    <Link
-                        :href="route('books.edit', book.id)"
-                        class="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm font-bold text-gray-700 hover:bg-gray-50 transition-all shadow-sm"
-                    >
-                        Editar
-                    </Link>
+                <!-- ⋯ dropdown -->
+                <div class="relative" @click.stop>
                     <button
-                        @click="confirmDelete"
-                        class="inline-flex items-center gap-1.5 rounded-lg border border-red-100 bg-white px-3 py-1.5 text-sm font-bold text-red-500 hover:bg-red-50 transition-all shadow-sm"
+                        @click="showBookMenu = !showBookMenu"
+                        class="flex h-9 w-9 items-center justify-center rounded-xl border border-gray-200 bg-white text-gray-400 hover:text-gray-700 shadow-sm transition-colors"
                     >
-                        Excluir
+                        <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 24 24">
+                            <circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>
+                        </svg>
                     </button>
+                    <div v-if="showBookMenu" class="absolute right-0 top-full mt-1 z-50 w-36 rounded-xl border border-gray-100 bg-white shadow-lg py-1">
+                        <Link
+                            :href="route('books.edit', book.id)"
+                            class="flex items-center gap-2 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
+                        >
+                            <svg class="h-4 w-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125" />
+                            </svg>
+                            Editar
+                        </Link>
+                        <button
+                            @click="confirmDelete"
+                            class="flex w-full items-center gap-2 px-4 py-2.5 text-sm text-red-500 hover:bg-red-50 transition-colors"
+                        >
+                            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0" />
+                            </svg>
+                            Excluir
+                        </button>
+                    </div>
                 </div>
             </div>
         </template>

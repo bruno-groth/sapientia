@@ -56,22 +56,14 @@ const formatGroupDate = (dateKey) => {
                     <h1 class="text-xl font-bold text-gray-900">O Meu Diário de Conhecimento</h1>
                     <p class="text-xs text-gray-500">Reflexões e notas capturadas durante o estudo</p>
                 </div>
-                <div class="flex items-center gap-3">
-                    <select
-                        v-if="domains.length"
-                        v-model="selectedDomain"
-                        class="rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm font-bold text-gray-600 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 shadow-sm"
-                    >
-                        <option :value="null">Todos os Domínios</option>
-                        <option v-for="d in domains" :key="d.id" :value="d.id">{{ d.name }}</option>
-                    </select>
-                    <Link
-                        :href="route('notes.create')"
-                        class="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-white shadow-md hover:bg-blue-600 transition-all"
-                    >
-                        + Nova Nota Livre
-                    </Link>
-                </div>
+                <select
+                    v-if="domains.length"
+                    v-model="selectedDomain"
+                    class="rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm font-bold text-gray-600 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 shadow-sm"
+                >
+                    <option :value="null">Todos os Domínios</option>
+                    <option v-for="d in domains" :key="d.id" :value="d.id">{{ d.name }}</option>
+                </select>
             </div>
         </template>
 
@@ -153,6 +145,17 @@ const formatGroupDate = (dateKey) => {
                 </div>
 
                 <Pagination v-if="notes.last_page > 1" :links="notes.links" />
+
+                <!-- Add note link -->
+                <Link
+                    :href="route('notes.create')"
+                    class="group flex items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-gray-200 py-5 text-sm font-bold text-gray-400 transition-all hover:border-primary/40 hover:text-primary hover:bg-primary/5"
+                >
+                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                    </svg>
+                    Nova Nota Livre
+                </Link>
             </div>
         </div>
     </AuthenticatedLayout>

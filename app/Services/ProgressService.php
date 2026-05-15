@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Domain;
+use App\Models\LearningPath;
 use App\Models\StudySession;
 use App\Models\User;
 use App\Models\UserConceptProgress;
@@ -24,11 +25,24 @@ class ProgressService
 
     /**
      * Get the study queue for a user, optionally filtered by domain.
+     * When the user has an active LearningPath (and no domain filter), that path's order is used.
      *
      * @return Collection<int, array>
      */
     public function studyQueue(User $user, ?int $domainId = null, int $limit = 5): Collection
     {
+        // Active learning path takes priority when no domain filter is applied
+        if (! $domainId) {
+            $activePath = LearningPath::where('user_id', $user->id)
+                ->where('is_active', true)
+                ->first();
+
+            if ($activePath) {
+                return $this->studyQueueFromPath($user, $activePath, $limit);
+            }
+        }
+
+        // Fallback: domain-based queue (in_progress first, then not_started)
         $query = Domain::where('is_active', true)
             ->with([
                 'subdomains.topics' => fn ($q) => $q->where('is_skipped', false)->orderBy('order'),
@@ -54,7 +68,6 @@ class ProgressService
             ->get()
             ->keyBy('concept_id');
 
-        // Logic: in_progress first, then not_started, by order
         return $allConcepts
             ->map(function ($concept) use ($progressMap) {
                 $progress = $progressMap->get($concept->id);
@@ -65,14 +78,38 @@ class ProgressService
             })
             ->filter(fn ($c) => $c->status !== 'completed')
             ->sort(function ($a, $b) {
-                // in_progress first
                 if ($a->status === 'in_progress' && $b->status !== 'in_progress') return -1;
                 if ($a->status !== 'in_progress' && $b->status === 'in_progress') return 1;
-                
-                // Then by domain priority (if available)
-                // Then by original order (which is already preserved in $allConcepts)
                 return 0;
             })
+            ->take($limit)
+            ->values();
+    }
+
+    /**
+     * Build study queue from an active LearningPath, respecting path item order.
+     */
+    private function studyQueueFromPath(User $user, LearningPath $activePath, int $limit): Collection
+    {
+        $activePath->load(['items.concept.topic.subdomain.domain']);
+
+        $conceptIds = $activePath->items->pluck('concept_id');
+
+        $progressMap = UserConceptProgress::where('user_id', $user->id)
+            ->whereIn('concept_id', $conceptIds)
+            ->get()
+            ->keyBy('concept_id');
+
+        return $activePath->items
+            ->map(function ($item) use ($progressMap) {
+                $concept = $item->concept;
+                $progress = $progressMap->get($concept->id);
+                $concept->status = $progress?->status ?? 'not_started';
+                $concept->last_studied_at = $progress?->last_reviewed_at;
+                $concept->last_studied_at_human = $progress?->last_reviewed_at?->diffForHumans();
+                return $concept;
+            })
+            ->filter(fn ($c) => $c->status !== 'completed')
             ->take($limit)
             ->values();
     }

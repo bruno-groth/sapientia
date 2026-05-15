@@ -121,12 +121,6 @@ const getStatus = (status) => statusConfig[status] ?? statusConfig.not_started;
                     >
                         Desativar
                     </button>
-                    <button
-                        @click="showAddConcept = !showAddConcept"
-                        class="inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-sm font-bold text-white hover:bg-blue-600 shadow-md transition-all"
-                    >
-                        + Adicionar Conceito
-                    </button>
                 </div>
             </div>
         </template>
@@ -252,6 +246,24 @@ const getStatus = (status) => statusConfig[status] ?? statusConfig.not_started;
                         </div>
                     </div>
                 </div>
+
+                <!-- Add concept card (at end of list) -->
+                <button
+                    v-if="!showAddConcept"
+                    @click="showAddConcept = true"
+                    class="group relative flex gap-4 pb-4 w-full text-left"
+                >
+                    <div class="relative z-10 flex-shrink-0">
+                        <div class="flex h-12 w-12 items-center justify-center rounded-full border-2 border-dashed border-gray-200 group-hover:border-primary/40 transition-colors">
+                            <svg class="h-5 w-5 text-gray-300 group-hover:text-primary transition-colors" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="flex-1 flex items-center rounded-2xl border-2 border-dashed border-gray-200 px-4 py-3 group-hover:border-primary/40 group-hover:bg-primary/5 transition-all">
+                        <span class="text-sm font-bold text-gray-400 group-hover:text-primary transition-colors">Adicionar conceito à trilha</span>
+                    </div>
+                </button>
 
                 <!-- Trail summary -->
                 <div class="mt-4 rounded-2xl bg-gray-50 p-4 flex items-center justify-between">

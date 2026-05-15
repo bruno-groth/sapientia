@@ -11,6 +11,10 @@ defineProps({
         type: String,
         default: 'Estudar Hoje',
     },
+    hasActivePath: {
+        type: Boolean,
+        default: false,
+    },
 });
 
 const startStudy = (concept) => {
@@ -38,8 +42,24 @@ const deleteConcept = (concept) => {
             </span>
         </div>
 
-        <div v-if="queue.length === 0" class="rounded-xl border-2 border-dashed border-gray-100 p-8 text-center">
-            <p class="text-sm text-gray-400 italic">Nada para estudar neste momento. Explore o mapa do conhecimento para adicionar novos conceitos!</p>
+        <!-- Empty state: no active path → CTA to create one -->
+        <div v-if="queue.length === 0 && !hasActivePath" class="rounded-xl border-2 border-dashed border-primary/20 bg-primary/5 p-6 text-center space-y-3">
+            <p class="text-sm font-bold text-gray-700">Sem trilha de estudo ativa</p>
+            <p class="text-xs text-gray-500">Crie uma trilha para ter um plano de estudo ordenado, ou escolha um conceito diretamente no mapa.</p>
+            <div class="flex flex-col sm:flex-row gap-2 justify-center pt-1">
+                <a :href="route('learning-paths.index')" class="inline-flex items-center justify-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-sm font-bold text-white hover:bg-amber-600 shadow-sm transition-all">
+                    + Criar Trilha
+                </a>
+                <a :href="route('domains.index')" class="inline-flex items-center justify-center gap-1.5 rounded-xl bg-white border border-gray-200 px-4 py-2 text-sm font-bold text-gray-600 hover:bg-gray-50 shadow-sm transition-all">
+                    Ver Domínios
+                </a>
+            </div>
+        </div>
+
+        <!-- Empty state: has active path but all done -->
+        <div v-else-if="queue.length === 0" class="rounded-xl border-2 border-dashed border-gray-100 p-8 text-center">
+            <p class="text-sm font-bold text-gray-500 mb-1">Trilha em dia!</p>
+            <p class="text-xs text-gray-400">Todos os conceitos da sua trilha estão concluídos. Explore novos domínios ou crie uma nova trilha.</p>
         </div>
 
         <div v-else class="grid grid-cols-1 gap-3">

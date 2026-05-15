@@ -17,6 +17,27 @@ class DomainController extends Controller
         private readonly ProgressService $progressService
     ) {}
 
+    public function create(): Response
+    {
+        $this->authorize('create', Domain::class);
+
+        return Inertia::render('Knowledge/Domains/Create');
+    }
+
+    public function store(StoreDomainRequest $request): RedirectResponse
+    {
+        $user = $request->user();
+
+        Domain::create(array_merge($request->validated(), [
+            'tenant_id' => $user->tenant_id,
+            'priority'  => $request->validated()['priority'] ?? 3,
+            'is_active' => $request->validated()['is_active'] ?? true,
+        ]));
+
+        return redirect()->route('domains.index')
+            ->with('success', 'Domínio criado.');
+    }
+
     public function index(): Response
     {
         $this->authorize('viewAny', Domain::class);

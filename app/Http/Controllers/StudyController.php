@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Concept;
+use App\Models\LearningPath;
 use App\Models\Note;
 use App\Models\StudySession;
 use App\Models\UserConceptProgress;
@@ -72,6 +73,7 @@ class StudyController extends Controller
     public function storeSession(Request $request, Concept $concept): RedirectResponse
     {
         $this->authorize('view', $concept);
+        $this->authorize('create', StudySession::class);
 
         $validated = $request->validate([
             'book_id' => 'nullable|exists:books,id',
@@ -81,59 +83,127 @@ class StudyController extends Controller
             'status' => 'required|in:not_started,in_progress,completed',
         ]);
 
-        DB::transaction(function () use ($request, $concept, $validated) {
+        $concept->loadMissing('topic.subdomain.domain');
+
+        $flash = DB::transaction(function () use ($request, $concept, $validated) {
             $user = $request->user();
 
             // 1. Create Study Session
-            $session = StudySession::create([
-                'tenant_id' => $user->tenant_id,
-                'user_id' => $user->id,
-                'concept_id' => $concept->id,
-                'book_id' => $validated['book_id'],
-                'date' => $validated['date'],
+            StudySession::create([
+                'tenant_id'        => $user->tenant_id,
+                'user_id'          => $user->id,
+                'concept_id'       => $concept->id,
+                'book_id'          => $validated['book_id'] ?? null,
+                'date'             => $validated['date'],
                 'duration_minutes' => $validated['duration_minutes'],
-                'notes' => $validated['notes'],
+                'notes'            => $validated['notes'] ?? null,
             ]);
 
             // 1b. Create Note if content exists
-            if (!empty($validated['notes'])) {
+            if (!empty($validated['notes'] ?? null)) {
                 Note::create([
-                    'tenant_id' => $user->tenant_id,
-                    'user_id' => $user->id,
+                    'tenant_id'  => $user->tenant_id,
+                    'user_id'    => $user->id,
                     'concept_id' => $concept->id,
-                    'domain_id' => $concept->topic->subdomain->domain_id,
-                    'title' => 'Nota de estudo: ' . $concept->name,
-                    'content' => $validated['notes'],
+                    'domain_id'  => $concept->topic->subdomain->domain_id,
+                    'title'      => 'Nota de estudo: ' . $concept->name,
+                    'content'    => $validated['notes'],
                 ]);
             }
 
             // 2. Update Progress
-
             $progress = UserConceptProgress::firstOrNew([
-                'user_id' => $user->id,
+                'user_id'    => $user->id,
                 'concept_id' => $concept->id,
             ]);
 
             $progress->tenant_id = $user->tenant_id;
-            $progress->status = $validated['status'];
-            
-            // Increment mastery_score logic: 4 sessions = completed (1.0)
+            $progress->status    = $validated['status'];
+
             if ($progress->status === 'completed') {
                 $progress->mastery_score = 1.0;
             } else {
-                $progress->mastery_score = min(1.0, (float)$progress->mastery_score + 0.25);
+                $progress->mastery_score = min(1.0, (float) $progress->mastery_score + 0.25);
                 if ($progress->mastery_score >= 1.0) {
                     $progress->status = 'completed';
                 }
             }
-            
+
             $progress->last_reviewed_at = now();
             $progress->save();
+
+            $flash = [];
+
+            if ($progress->status === 'completed') {
+                // 10.1 — Next concept in active learning path
+                $activePath = LearningPath::where('user_id', $user->id)
+                    ->where('is_active', true)
+                    ->with(['items' => fn ($q) => $q->orderBy('order'), 'items.concept.topic.subdomain.domain'])
+                    ->first();
+
+                if ($activePath) {
+                    $items       = $activePath->items->values();
+                    $currentIdx  = $items->search(fn ($item) => $item->concept_id === $concept->id);
+
+                    if ($currentIdx !== false) {
+                        $nextItem = $items->get($currentIdx + 1);
+                        if ($nextItem) {
+                            $next = $nextItem->concept;
+                            $nextProgress = UserConceptProgress::where('user_id', $user->id)
+                                ->where('concept_id', $next->id)
+                                ->first();
+
+                            if (($nextProgress->status ?? 'not_started') !== 'completed') {
+                                $flash['nextConcept'] = [
+                                    'id'     => $next->id,
+                                    'name'   => $next->name,
+                                    'topic'  => $next->topic->name,
+                                    'domain' => $next->topic->subdomain->domain->name,
+                                ];
+                            }
+                        }
+                    }
+                }
+
+                // 10.2 — Topic milestone
+                $topic         = $concept->topic;
+                $topicConcepts = $topic->concepts()->where('is_skipped', false)->pluck('id');
+                $doneInTopic   = UserConceptProgress::where('user_id', $user->id)
+                    ->whereIn('concept_id', $topicConcepts)
+                    ->where('status', 'completed')
+                    ->count();
+
+                if ($topicConcepts->count() > 0 && $doneInTopic === $topicConcepts->count()) {
+                    $flash['topicCompleted'] = $topic->name;
+
+                    // 10.3 — Domain milestone (only check if topic just completed)
+                    $domain         = $concept->topic->subdomain->domain;
+                    $domainConcepts = Concept::whereHas('topic.subdomain', fn ($q) => $q->where('domain_id', $domain->id))
+                        ->where('is_skipped', false)
+                        ->pluck('id');
+                    $doneInDomain   = UserConceptProgress::where('user_id', $user->id)
+                        ->whereIn('concept_id', $domainConcepts)
+                        ->where('status', 'completed')
+                        ->count();
+
+                    if ($domainConcepts->count() > 0 && $doneInDomain === $domainConcepts->count()) {
+                        $flash['domainCompleted'] = $domain->name;
+                    }
+                }
+            }
+
+            return $flash;
         });
 
         $date = $validated['date'];
 
-        return redirect()->route('study-sessions.index', ['day' => $date])
+        $redirect = redirect()->route('study-sessions.index', ['day' => $date])
             ->with('success', 'Sessão de estudo registrada.');
+
+        if (!empty($flash)) {
+            $redirect = $redirect->with($flash);
+        }
+
+        return $redirect;
     }
 }
