@@ -22,17 +22,20 @@ class DashboardController extends Controller
         $user = $request->user();
 
         $stats          = $this->progressService->stats($user);
-        $recentSessions = StudySession::with(['concept', 'book'])
+        $recentSessions = StudySession::with(['concept', 'book', 'concept.topic.subdomain.domain'])
             ->where('user_id', $user->id)
             ->orderByDesc('date')
+            ->orderByDesc('id')
             ->limit(5)
             ->get();
 
         return Inertia::render('Dashboard', [
+            'studyQueue'        => $this->progressService->studyQueue($user),
             'domainProgress'    => $this->progressService->domainProgress($user),
             'overallProgress'   => $this->progressService->overallProgress($user),
             'currentStreak'     => $this->streakService->currentStreak($user),
             'bestStreak'        => $this->streakService->bestStreak($user),
+            'activeDays'        => $this->streakService->activeDaysInWeek($user),
             'studyTimeHours'    => $stats['study_time_hours'],
             'completedConcepts' => $stats['completed'],
             'recentSessions'    => $recentSessions,

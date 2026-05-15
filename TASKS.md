@@ -44,16 +44,18 @@
 - [x] **1.2.5** Rotas em `routes/web.php` (aninhadas onde fizer sentido)
 - [x] **1.2.6** Feature tests para cada controller (CRUD + autorização por role)
 
-### 1.3 — Frontend
+### 1.3 — Frontend (v1 entregue — refazer conforme `FRONTEND_UX.md` na nova secção "Frontend — Fluxos de UX")
 
-- [x] **1.3.1** Layout base `AuthenticatedLayout.vue` com sidebar (nav atualizada para Conhecimento)
-- [ ] **1.3.2** Componentes UI base: `Button.vue`, `Input.vue`, `Card.vue`, `Badge.vue`, `Modal.vue`
-- [x] **1.3.3** Página `Knowledge/Domains/Index.vue` — lista de domains com progresso
-- [x] **1.3.4** Página `Knowledge/Domains/Show.vue` — detalhe de domain com subdomains em árvore
-- [x] **1.3.5** Página `Knowledge/Domains/Create.vue` / `Edit.vue` — formulário de domain (cor, ícone, prioridade)
-- [ ] **1.3.6** Componente `KnowledgeTree.vue` — árvore navegável Domain → Subdomain → Topic → Concept
-- [x] **1.3.7** CRUD de Subdomain, Topic e Concept (forms inline dentro da árvore — Show.vue)
-- [x] **1.3.8** Toggle `is_skipped` em Topics e Concepts diretamente na árvore
+> ⚠️ As tarefas abaixo entregaram a v1 funcional. A reescrita orientada por fluxo de UX está consolidada na secção **"Frontend — Fluxos de UX"** (Fluxos F1–F10) mais abaixo.
+
+- [x] **1.3.1** Layout base `AuthenticatedLayout.vue` com sidebar (nav atualizada para Conhecimento) *(refazer em F1.6)*
+- [ ] **1.3.2** Componentes UI base: `Button.vue`, `Input.vue`, `Card.vue`, `Badge.vue`, `Modal.vue` *(substituído por F1.2–F1.4)*
+- [x] **1.3.3** Página `Knowledge/Domains/Index.vue` — lista de domains com progresso *(refazer em F3.2 como grid de DomainCard)*
+- [x] **1.3.4** Página `Knowledge/Domains/Show.vue` — detalhe de domain com subdomains em árvore *(refazer em F3.5 com StudyQueue + KnowledgeTree)*
+- [x] **1.3.5** Página `Knowledge/Domains/Create.vue` / `Edit.vue` — formulário de domain (cor, ícone, prioridade) *(manter, harmonizar em F3.6)*
+- [ ] **1.3.6** Componente `KnowledgeTree.vue` *(substituído por F3.4)*
+- [x] **1.3.7** CRUD de Subdomain, Topic e Concept (forms inline dentro da árvore — Show.vue) *(manter, integrar em F3.4)*
+- [x] **1.3.8** Toggle `is_skipped` em Topics e Concepts diretamente na árvore *(manter, integrar em F3.3/F3.4)*
 
 ---
 
@@ -75,19 +77,20 @@
 - [x] **2.2.1** `StudySessionController` (index/create/store/edit/update/destroy) + `StoreStudySessionRequest` + `UpdateStudySessionRequest` + `StudySessionPolicy`
 - [x] **2.2.2** `BookController` (resource completo) + `StoreBookRequest` + `UpdateBookRequest` + `BookPolicy`
 - [x] **2.2.3** Endpoint `GET /study-sessions?month=YYYY-MM` retornando sessões agrupadas por dia com concept + book (integrado no `StudySessionController::index`)
-- [x] **2.2.4** `StreakService` — `currentStreak(User)` e `bestStreak(User)` injectado no controller
+- [x] **2.2.4** `StreakService` — `currentStreak(User)`, `bestStreak(User)`, `activeDaysInWeek(User)` injectado no controller
 - [~] **2.2.5** Feature tests para calendar endpoint e streak calculation — cobertura nos `StudySessionTest`; testes unitários para `StreakService` pendentes
 
-### 2.3 — Frontend
+### 2.3 — Frontend (v1 entregue — refazer conforme spec no Fluxo F5)
 
-- [x] **2.3.1** Componente `CalendarGrid.vue` — grade mensal com slots por dia (implementado inline em `StudySessions/Index.vue`)
-- [x] **2.3.2** Componente `CalendarDay.vue` — células com total de minutos (implementado inline)
-- [x] **2.3.3** Componente `CalendarDayTooltip.vue` — painel de detalhe do dia ao hover com edit/delete (implementado inline)
-- [~] **2.3.4** Página `Calendar/Index.vue` — calendário de 1 mês com navegação prev/next (3 meses simultâneos não implementado — decidiu-se simplificar)
-  - Implementado como `StudySessions/Index.vue`
-- [x] **2.3.5** Formulário de sessão — `StudySessions/Create.vue` + `StudySessions/Edit.vue` (formulário dedicado em vez de modal)
-- [~] **2.3.6** Streak widget — exibido na página `StudySessions/Index.vue`; integração no sidebar (Fase 3 Dashboard)
-- [ ] **2.3.7** Filtro por Domain no calendário
+> ⚠️ Calendário v1 simplificado para 1 mês. Spec pede 3 meses simultâneos com miniaturas culturais — reescrita no Fluxo F5.
+
+- [x] **2.3.1** Componente `CalendarGrid.vue` (inline) *(extrair para componente em F5.2)*
+- [x] **2.3.2** Componente `CalendarDay.vue` (inline) *(extrair + adicionar `CulturalThumbnail` em F5.1)*
+- [x] **2.3.3** Componente `CalendarDayTooltip.vue` (inline) *(substituído por painel inline de detalhe em F5.4)*
+- [~] **2.3.4** Página `Calendar/Index.vue` — v1 com 1 mês *(refazer com 3 meses em F5.3)*
+- [x] **2.3.5** Formulário de sessão — `StudySessions/Create.vue` + `StudySessions/Edit.vue` *(rebaixado a ação secundária em F5.5; registo principal vai para Modo de Estudo)*
+- [~] **2.3.6** Streak widget *(reintegrar no Dashboard F2 e Progresso F9)*
+- [ ] **2.3.7** Filtro por Domain no calendário *(integrado em F5.3)*
 
 ---
 
@@ -105,17 +108,19 @@
 
 - [x] **3.2.1** `ProgressService` — `domainProgress()`, `detailedProgress()`, `overallProgress()`, `stats()`; fórmula: Σ(weight × mastery_score) / Σ(weight); exclui skipped topics/concepts
 - [x] **3.2.2** `ProgressController` (invokable) — `GET /progress` → `Progress/Index`
-- [x] **3.2.3** `DashboardController` refatorado — injeta `ProgressService` + `StreakService`; retorna domainProgress, overallProgress, streaks, studyTimeHours, completedConcepts, recentSessions
+- [x] **3.2.3** `DashboardController` refatorado — injeta `ProgressService` + `StreakService`; retorna domainProgress, overallProgress, streaks, studyTimeHours, completedConcepts, recentSessions, **studyQueue** (via `ProgressService::studyQueue()`), **activeDays** (via `StreakService::activeDaysInWeek()`) — F2.3 concluído
 - [x] **3.2.4** Feature tests: ProgressTest cobre domainProgress, overallProgress, skipped exclusion, subdomain breakdown
 
-### 3.3 — Frontend
+### 3.3 — Frontend (v1 entregue — refactor por fluxo nos Fluxos F2 e F9)
 
-- [x] **3.3.1** Componente `ProgressCircle.vue` — SVG arc animado com % no centro
-- [x] **3.3.2** Componente `ProgressBar.vue` — barra com label, %, cor e altura configuráveis
-- [x] **3.3.3** Componente `StatsCard.vue` — card com ícone, valor, label e subtítulo
-- [ ] **3.3.4** Componente `NextStudyWidget.vue` — depende de Learning Paths (Fase 5)
-- [x] **3.3.5** Página `Dashboard.vue` — composição completa (circle + domain bars + stats + sessões recentes + quick actions)
-- [x] **3.3.6** Página `Progress/Index.vue` — progresso detalhado por Domain expandível (subdomain → topic → concept pills com status/mastery)
+> ⚠️ Componentes UI (`ProgressCircle`, `ProgressBar`, `StatsCard`) preservados. Dashboard v1 é painel de métricas; spec pede briefing diário com `StudyQueue` no topo — refazer em F2.
+
+- [x] **3.3.1** Componente `ProgressCircle.vue` *(reutilizar em F9.1)*
+- [x] **3.3.2** Componente `ProgressBar.vue` *(reutilizar em F2 / F3 / F9)*
+- [x] **3.3.3** Componente `StatsCard.vue` *(uso com moderação — spec deprioriza)*
+- [ ] **3.3.4** ~~`NextStudyWidget.vue`~~ *(substituído pelo `StudyQueue.vue` em F2.2, alimentado por trilha activa em F8.5)*
+- [x] **3.3.5** Página `Dashboard.vue` v1 *(refazer como briefing diário em F2.1–F2.5)*
+- [x] **3.3.6** Página `Progress/Index.vue` v1 *(harmonizar em F9.1–F9.3 com WeekBar)*
 
 ---
 
@@ -135,13 +140,16 @@
 - [ ] **4.2.3** `BookController` já criado na fase 2 — adicionar endpoint de associação `concept_book`
 - [ ] **4.2.4** Feature tests para `NoteController` (CRUD + filtros)
 
-### 4.3 — Frontend
+### 4.3 — Frontend (substituído pelos Fluxos F6 Notas e F7 Biblioteca)
 
-- [ ] **4.3.1** Página `Notes/Index.vue` — lista de notas com filtros por domain/concept
-- [ ] **4.3.2** Página `Notes/Show.vue` — visualização de nota com markdown renderizado
-- [ ] **4.3.3** Página `Notes/Create.vue` / `Edit.vue` — editor de nota (markdown, vinculação a concept/domain, tags)
-- [ ] **4.3.4** Página `Library/Index.vue` — lista de livros com autor, capa e concepts vinculados
-- [ ] **4.3.5** Página `Library/Create.vue` / `Edit.vue` — formulário de livro (capa, autor, vinculação a concepts)
+> ⚠️ Notas reposicionadas como "diário de conhecimento" (F6), criadas principalmente no Modo de Estudo (F4). Biblioteca reposicionada como grid visual cultural (F7), não CRUD.
+
+- [ ] **4.3.1** ~~`Notes/Index.vue` CRUD~~ *(refazer em F6.3 — lista agrupada por data, sem paginação)*
+- [ ] **4.3.2** ~~`Notes/Show.vue`~~ *(refazer em F6.4 com breadcrumb + link "Retomar estudo")*
+- [ ] **4.3.3** ~~`Notes/Create.vue`/`Edit.vue`~~ *(simplificado em F6.5 — reflexões livres apenas; nota de estudo cria-se no Modo de Estudo F4)*
+- [ ] **4.3.4** ~~`Library/Index.vue`~~ *(refazer em F7.1 como grid visual com `CulturalThumbnail`)*
+- [ ] **4.3.5** ~~`Library/Create.vue`/`Edit.vue`~~ *(refazer em F7.3 minimalista; vinculação a concepts no Show — F7.2)*
+- [ ] **4.3.6** Imagens reais nos livros e calendário *(promovido a F1.7 + componente `CulturalThumbnail` em F1.1)*
 
 ---
 
@@ -162,11 +170,11 @@
 - [ ] **5.2.3** Lógica de "próximo concept" — primeiro item `not_started` da learning path ativa
 - [ ] **5.2.4** Feature tests para learning paths
 
-### 5.3 — Frontend
+### 5.3 — Frontend (substituído pelo Fluxo F8)
 
-- [ ] **5.3.1** Página `Planning/Index.vue` — lista de learning paths do usuário
-- [ ] **5.3.2** Página `Planning/Show.vue` — detalhe da trilha com lista reordenável (drag & drop)
-- [ ] **5.3.3** Integrar "Próximo Estudo" do widget do Dashboard com a learning path ativa
+- [ ] **5.3.1** ~~`Planning/Index.vue`~~ *(refazer em F8.2)*
+- [ ] **5.3.2** ~~`Planning/Show.vue` drag&drop~~ *(refazer em F8.3 + F8.4)*
+- [ ] **5.3.3** Integrar trilha activa com `StudyQueue` *(F8.5 + F8.6 — substitui `NextStudyWidget`)*
 
 ---
 
@@ -181,14 +189,16 @@
 - [ ] **6.1.3** Endpoint `POST /concepts/{concept}/study-session` — cria StudySession + atualiza UserConceptProgress + cria Note (se houver) em uma única operação transacional (`StudySessionService`)
 - [ ] **6.1.4** Feature tests: study queue respeitando order/skipped, transação de registro completo
 
-### 6.2 — Frontend
+### 6.2 — Frontend (PROMOVIDO — substituído pelo Fluxo F4, próximo bloco de trabalho)
 
-- [ ] **6.2.1** Seção **"Estudar Hoje"** na página `Knowledge/Domains/Show.vue` — lista de até 5 concepts recomendados com badge de status, dificuldade e botão "Iniciar"
-- [ ] **6.2.2** Página `Study/Show.vue` — tela de Study Mode focada (breadcrumb, descrição, books, notas anteriores, área de anotação, timer, ações)
-- [ ] **6.2.3** Componente `StudyTimer.vue` — cronômetro simples start/stop com exibição de tempo decorrido e campo manual como fallback
-- [ ] **6.2.4** Componente `ConceptStudyCard.vue` — card de concept na fila "Estudar Hoje" (nome, topic, status badge, dificuldade, botão Iniciar)
-- [ ] **6.2.5** Fluxo **"Registrar e Próximo"** — ao salvar, buscar próximo concept da fila e navegar direto para o Study Mode dele
-- [ ] **6.2.6** Fluxo **"Registrar e Finalizar"** — ao salvar, redirecionar para o Domain Show com confirmação de registro
+> 🎯 Modo de Estudo é o fluxo central do produto conforme `FRONTEND_UX.md`. Promovido para ser executado logo após F1–F3.
+
+- [ ] **6.2.1** ~~"Estudar Hoje" em `Domains/Show`~~ *(integrado em F3.5 via `StudyQueue` F2.2)*
+- [ ] **6.2.2** ~~`Study/Show.vue`~~ *(refazer em F4.6)*
+- [ ] **6.2.3** ~~`StudyTimer.vue`~~ *(F4.4)*
+- [ ] **6.2.4** ~~`ConceptStudyCard.vue`~~ *(F4.9)*
+- [ ] **6.2.5** ~~"Registrar e Próximo"~~ *(F4.7)*
+- [ ] **6.2.6** ~~"Registrar e Finalizar"~~ *(F4.8)*
 
 ---
 
@@ -234,6 +244,136 @@
 
 ---
 
+## 🎨 Frontend — Fluxos de UX
+
+> Esta secção reorganiza todo o frontend pelos **fluxos de experiência** descritos em `FRONTEND_UX.md`, em vez de por entidade/CRUD. Pergunta central: **"o que o utilizador quer fazer agora?"**.
+>
+> As tarefas frontend antigas (1.3, 2.3, 3.3, 4.3, 5.3, 6.2) foram anotadas acima e referem-se a estes fluxos. **A execução real do frontend deve seguir esta secção.**
+
+### Fluxo F1 — Fundação Visual e Layout
+
+> Pré-requisito de todos os fluxos. Sem isto, o produto parece um conjunto de formulários.
+
+- [ ] **F1.1** Componente `CulturalThumbnail.vue` — miniatura quadrada/circular de retrato de autor ou capa de obra, moldura âmbar/dourado, fallback de iniciais. Usado em: Calendar, Dashboard, Study Mode, Biblioteca.
+- [ ] **F1.2** Componente `Badge.vue` — status pill (`not_started` / `in_progress` / `completed`) + variant para dificuldade (estrelas).
+- [ ] **F1.3** Componente `Button.vue` unificado (variants: primary, secondary, ghost, danger). Substitui ou wrappa `PrimaryButton`/`SecondaryButton`/`DangerButton`.
+- [ ] **F1.4** Componente `Card.vue` base — sombra suave + radius 12px conforme `design-system.MD`.
+- [ ] **F1.5** Componente `WeekBar.vue` — barra D-S-T-Q-Q-S-S com dias activos em âmbar. Uso: Dashboard, Progresso.
+- [ ] **F1.6** Atualizar `AuthenticatedLayout.vue` — sidebar com Dashboard, Conhecimento, Calendário, Notas, Biblioteca, Trilhas, Progresso + avatar/streak no rodapé.
+- [ ] **F1.7** Popular seeders com `cover_url` reais dos 6 livros clássicos (Wikipedia / Project Gutenberg) e validar render no `CulturalThumbnail`.
+
+### Fluxo F2 — Briefing Diário (Dashboard) [refactor completo]
+
+> "O que estudar hoje?" — substitui o Dashboard actual de métricas.
+
+- [ ] **F2.1** Refactor `Dashboard.vue` — header com saudação + streak (🔥 N dias) seguindo mockup ASCII da spec.
+- [ ] **F2.2** Componente `StudyQueue.vue` — secção "Estudar Hoje" no topo. Por enquanto (sem trilhas) alimenta com: primeiro `in_progress`, depois `not_started` por priority do domain. Cada item: nome, breadcrumb, badge, botão `Iniciar`/`Continuar`.
+- [ ] **F2.3** Endpoint `GET /dashboard/study-queue` (até 5 concepts recomendados).
+- [ ] **F2.4** Reorganizar Dashboard: StudyQueue → barra geral → 4 barras por domain → últimas sessões com `CulturalThumbnail`.
+- [ ] **F2.5** Remover do Dashboard: cards de estatística verbosos, gradientes, quick actions.
+
+### Fluxo F3 — Mapa do Conhecimento [refactor completo]
+
+> "Onde estou no meu universo?" — substitui Domains/Index lista + Show árvore.
+
+- [ ] **F3.1** Componente `DomainCard.vue` — ícone, progresso, nº de conceitos, "há N dias".
+- [ ] **F3.2** Refactor `Knowledge/Domains/Index.vue` — grid de `DomainCard` (3 colunas desktop), `[+ Novo Domínio]` discreto.
+- [ ] **F3.3** Componente `ConceptRow.vue` — status icon, nome, dificuldade, botão contextual (`Iniciar`/`Continuar`/`Rever`), skip discreto.
+- [ ] **F3.4** Componente `KnowledgeTree.vue` — Subdomain colapsável → Topic com barra → `ConceptRow`. Inline-add `+ Adicionar` em cada nível.
+- [ ] **F3.5** Refactor `Knowledge/Domains/Show.vue` — header com progresso + `StudyQueue` + `KnowledgeTree`. "Editar Domínio" discreto.
+- [ ] **F3.6** Harmonizar `Domains/Create.vue` / `Edit.vue` com estilo unificado de F1.
+
+### Fluxo F4 — Modo de Estudo [novo — Fase 6 promovida — coração do produto]
+
+> O fluxo mais importante segundo a spec. Próximo bloco de trabalho após F1–F3.
+
+- [ ] **F4.1** Backend: `GET /domains/{domain}/study-queue` (era 6.1.1).
+- [ ] **F4.2** Backend: `GET /concepts/{concept}/study` (concept + breadcrumb + books + notas anteriores + status) (era 6.1.2).
+- [ ] **F4.3** Backend: `StudySessionService` + `POST /concepts/{concept}/study-session` transacional (era 6.1.3).
+- [ ] **F4.4** Componente `StudyTimer.vue` — cronómetro start/pause/reset + valor manual editável.
+- [ ] **F4.5** Componente `BookCard.vue` — cartão seleccionável com `CulturalThumbnail`, título, autor, indicador "● Usar este".
+- [ ] **F4.6** Página `Study/Show.vue` — layout sem sidebar: breadcrumb + timer + descrição + grid de `BookCard` + editor de nota + notas anteriores + acções (status + duração + botões).
+- [ ] **F4.7** Fluxo "Registrar e Próximo" — salva, busca próximo da queue, navega via Inertia.
+- [ ] **F4.8** Fluxo "Registrar e Fechar" — salva, redireciona para Domain Show com flash.
+- [ ] **F4.9** Componente `ConceptStudyCard.vue` — variante do `ConceptRow` para a `StudyQueue`.
+
+### Fluxo F5 — Histórico (Calendário) [refactor completo]
+
+> "O meu historial" — substitui `StudySessions/Index.vue` v1.
+
+- [ ] **F5.1** Componente `CalendarDay.vue` — célula com `CulturalThumbnail` da sessão principal, tooltip no hover.
+- [ ] **F5.2** Componente `CalendarGrid.vue` — grid de 1 mês configurável (Lu–Do).
+- [ ] **F5.3** Refactor `Calendar/Index.vue` (renomear de `StudySessions/Index.vue`) — **3 meses simultâneos** lado a lado. Filtro por domain. Streak bar + best streak.
+- [ ] **F5.4** Painel de detalhe inline ao clicar num dia — sessões com retrato/capa + concept + duração + nota truncada + editar/remover.
+- [ ] **F5.5** Botão `[+ Registrar sessão manual]` como acção secundária (registo principal vai para Modo de Estudo).
+- [ ] **F5.6** Responsivo: tablet 2 meses, mobile lista vertical.
+
+### Fluxo F6 — Diário de Conhecimento (Notas)
+
+> "O meu diário" — não é CRUD; é revisitar o que foi capturado no Modo de Estudo.
+
+- [ ] **F6.1** Backend Note (Model, Migration, Controller já em curso) — confirmar policies + filtros em `index` (domain, concept, full-text search).
+- [ ] **F6.2** Componente `NoteCard.vue` — título/início, badge do vínculo, "há X tempo".
+- [ ] **F6.3** Página `Notes/Index.vue` — agrupada por data, filtro por domain, search.
+- [ ] **F6.4** Página `Notes/Show.vue` — markdown renderizado + breadcrumb + link "Retomar estudo".
+- [ ] **F6.5** Páginas `Notes/Create.vue` / `Edit.vue` — editor minimalista para reflexões livres + select de vínculo opcional + tags.
+- [ ] **F6.6** Integração com Modo de Estudo — nota criada lá aparece automaticamente no Notes/Index com vínculo correto.
+
+### Fluxo F7 — Biblioteca [refactor completo]
+
+> "As minhas referências" — grid visual cultural, não tabela.
+
+- [ ] **F7.1** Refactor `Books/Index.vue` — grid de cartões com `CulturalThumbnail` grande, "N conceitos · usado Nx".
+- [ ] **F7.2** Refactor `Books/Show.vue` — retrato grande + metadados + "Conceitos vinculados" + "Notas criadas com esta obra".
+- [ ] **F7.3** Refactor `Books/Create.vue` / `Edit.vue` — formulário minimalista; vinculação a concepts feita no Show.
+- [ ] **F7.4** Endpoint backend para associar/desassociar `concept_book` (era 4.2.3).
+- [ ] **F7.5** Confirmar integração do `BookCard` no Modo de Estudo (F4.5).
+
+### Fluxo F8 — Trilhas de Estudo (Learning Paths)
+
+> "O meu plano" — Fase 5 reposicionada como fluxo.
+
+- [ ] **F8.1** Backend LearningPath + LearningPathItem (5.1.1, 5.1.2, 5.2.1, 5.2.2, 5.2.3).
+- [ ] **F8.2** Página `Planning/Index.vue` — lista com `★ ACTIVA`, progresso, próximo concept, botão Continuar.
+- [ ] **F8.3** Componente `LearningPathItem.vue` — drag handle, ordem, concept, badge, acção.
+- [ ] **F8.4** Página `Planning/Show.vue` — lista reordenável (drag & drop) + "★ Tornar trilha activa".
+- [ ] **F8.5** Integrar `StudyQueue` (F2.2) com trilha activa — quando há, alimenta a queue; senão fallback por priority.
+- [ ] **F8.6** Atualizar endpoint `GET /dashboard/study-queue` para considerar trilha activa.
+
+### Fluxo F9 — Progresso (página dedicada)
+
+> "O meu avanço" — análise e reflexão, não acção.
+
+- [ ] **F9.1** Refactor `Progress/Index.vue` — `ProgressCircle` grande no topo, cards por domain expansíveis com breakdown subdomain → topic → concept pills.
+- [ ] **F9.2** Integrar `WeekBar` (F1.5) na secção "Esta Semana".
+- [ ] **F9.3** Link "Ver detalhe" em cada domain card → `/domains/{id}`.
+
+### Fluxo F10 — Polish & Identidade Cultural
+
+> Coerência visual final e densidade da estética âmbar/branco.
+
+- [ ] **F10.1** Auditoria contra `design-system.MD` (cores, raios, sombras, tipografia) em todas as telas.
+- [ ] **F10.2** Adicionar tom âmbar/dourado em elementos culturais: molduras de `CulturalThumbnail`, hover dos `BookCard`, badges de obras no Calendar.
+- [ ] **F10.3** Loading skeleton states em Calendar, Notes, Books, Domains.
+- [ ] **F10.4** Empty states com call-to-action contextual ("a sua primeira nota aparecerá quando registar um estudo").
+- [ ] **F10.5** Toasts/flash messages para feedback CRUD.
+- [ ] **F10.6** Responsividade: tablet (Calendar 2 meses, sidebar colapsável), mobile (sidebar overlay, Calendar lista vertical).
+
+### Ordem de execução
+
+1. F1 — Fundação Visual
+2. F2 — Briefing Diário
+3. F3 — Mapa do Conhecimento
+4. **F4 — Modo de Estudo** *(coração do produto)*
+5. F5 — Calendário 3 meses
+6. F6 — Notas
+7. F7 — Biblioteca visual
+8. F8 — Trilhas
+9. F9 — Progresso
+10. F10 — Polish
+
+---
+
 ## Notas e Decisões Técnicas
 
 > Registrar aqui decisões importantes tomadas durante o desenvolvimento.
@@ -244,3 +384,7 @@
 | — | `is_skipped` no model (soft exclusão lógica) | Preserva histórico de estudos vinculado ao item |
 | — | `mastery_score` decimal 0–1 | Permite granularidade futura (ex: 0.5 = in_progress parcial) |
 | — | Cover de livro como URL externa | Sem upload de arquivos no MVP, evita complexidade de storage |
+| 2026-05-14 | Reorganizar frontend por **Fluxos de UX** (F1–F10) em vez de CRUD por entidade | Alinhar com `FRONTEND_UX.md`: cada tela responde "o que o utilizador quer fazer agora?". Tarefas antigas 1.3/2.3/3.3/4.3/5.3/6.2 anotadas como v1, refactor referenciado por fluxo. |
+| 2026-05-14 | Promover Modo de Estudo (era Fase 6) para próximo bloco de trabalho após F1–F3 | É o fluxo central do produto segundo a spec; Notas/Biblioteca/Trilhas em modo CRUD vinham antes mas dependem semanticamente do Modo de Estudo. |
+| 2026-05-14 | Calendário passa a ter **3 meses simultâneos** com `CulturalThumbnail` por dia (F5) | Spec explícita; v1 com 1 mês não transmite a "janela para o passado" descrita em `FRONTEND_UX.md`. |
+| 2026-05-14 | Biblioteca como grid visual cultural (F7), não tabela CRUD | Entidades são facilitadores do fluxo; o catálogo deve mostrar retratos/capas com identidade âmbar, não linhas. |

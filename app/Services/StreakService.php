@@ -63,6 +63,19 @@ class StreakService
         return $best;
     }
 
+    /** Unique study dates in the current week */
+    public function activeDaysInWeek(User $user): Collection
+    {
+        $start = Carbon::today()->startOfWeek();
+        $end   = Carbon::today()->endOfWeek();
+
+        return StudySession::where('user_id', $user->id)
+            ->whereBetween('date', [$start, $end])
+            ->selectRaw('DATE(date) as day')
+            ->groupBy('day')
+            ->pluck('day');
+    }
+
     /** Unique study dates descending */
     private function getStudyDates(User $user): Collection
     {

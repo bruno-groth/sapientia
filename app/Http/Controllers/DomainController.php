@@ -9,40 +9,34 @@ use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
 use Inertia\Response;
 
+use App\Services\ProgressService;
+
 class DomainController extends Controller
 {
+    public function __construct(
+        private readonly ProgressService $progressService
+    ) {}
+
     public function index(): Response
     {
         $this->authorize('viewAny', Domain::class);
 
-        $domains = Domain::withCount(['subdomains'])
-            ->orderByDesc('priority')
-            ->orderBy('name')
-            ->paginate(20);
+        $user = auth()->user();
 
         return Inertia::render('Knowledge/Domains/Index', [
-            'domains' => $domains,
+            'domains' => [
+                'data' => $this->progressService->domainProgress($user),
+                'links' => [], // Simplifying for now as domainProgress returns all active
+                'last_page' => 1
+            ],
         ]);
-    }
-
-    public function create(): Response
-    {
-        $this->authorize('create', Domain::class);
-
-        return Inertia::render('Knowledge/Domains/Create');
-    }
-
-    public function store(StoreDomainRequest $request): RedirectResponse
-    {
-        Domain::create($request->validated());
-
-        return redirect()->route('domains.index')
-            ->with('success', 'Domínio criado com sucesso.');
     }
 
     public function show(Domain $domain): Response
     {
         $this->authorize('view', $domain);
+
+        $user = auth()->user();
 
         $domain->load([
             'subdomains' => function ($q) {
@@ -58,6 +52,7 @@ class DomainController extends Controller
 
         return Inertia::render('Knowledge/Domains/Show', [
             'domain' => $domain,
+            'studyQueue' => $this->progressService->studyQueue($user, $domain->id),
         ]);
     }
 
