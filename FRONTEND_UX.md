@@ -73,9 +73,9 @@ A tela de entrada não é um painel de gestão — é um **briefing diário**. O
 
 ### 2. Mapa do Conhecimento — "O Meu Universo"
 
-**Acedido via sidebar: Conhecimento.**
+**Acedido via sidebar: Configuração → nome do domínio (ou "Todos os Domínios").**
 
-Esta tela mostra todos os Domains do utilizador como **cartões de área**, não como linhas de uma tabela.
+> **Decisão de design (2026-05-15):** "Conhecimento" foi removido do sidebar como item independente. Os domínios passaram para um menu **Configuração** colapsável — porque gerir a hierarquia é uma acção de setup, não de estudo. O fluxo de estudo parte sempre do Dashboard ou das Trilhas.
 
 #### Tela: Lista de Domínios (`/domains`)
 
@@ -87,61 +87,69 @@ Esta tela mostra todos os Domains do utilizador como **cartões de área**, não
 │  │  🧠 Filosofia │  │  📜 História  │  │  💰 Economia  │      │
 │  │  ████████░░  │  │  ████░░░░░░  │  │  ██░░░░░░░░  │      │
 │  │  78% · 12c   │  │  42% · 8c    │  │  20% · 5c    │      │
-│  │  🔥 estudado  │  │              │  │              │      │
 │  │  há 1 dia    │  │  há 3 dias   │  │  há 7 dias   │      │
 │  └──────────────┘  └──────────────┘  └──────────────┘      │
 │                                                             │
-│  (cada cartão clicável → abre o domínio)                   │
+│  (cada cartão clicável → vai para /learning-paths)          │
 └─────────────────────────────────────────────────────────────┘
 ```
 
-Cada cartão mostra: ícone, nome, barra de progresso, nº de conceitos, quando foi estudado pela última vez.
+Cada cartão mostra: ícone, nome, barra de progresso, nº de conceitos, quando foi estudado pela última vez. O fundo é branco com um radial color wash subtil e uma linha de cor vertical à esquerda — estética clássica e refinada.
 
-#### Tela: Detalhe do Domínio (`/domains/{id}`)
+**Clique no cartão:** leva para `/learning-paths` (Trilhas de Estudo), não para a config do domínio. O estudo parte das Trilhas, não do mapa de config.
 
-Esta é a tela central do sistema — o **mapa vivo** de um domínio.
+#### Tela: Configuração do Domínio (`/domains/{id}`)
+
+Esta tela é exclusivamente de **configuração da hierarquia**. Não tem secção "Estudar Hoje" — essa pertence ao Dashboard e às Trilhas.
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
-│  🧠 Filosofia                          [ Editar Domínio ]   │
-│  ████████░░ 78%  ·  24/31 conceitos                        │
+│  🧠 Filosofia               [ Editar ]  [ Remover ]         │
 │                                                             │
-│  ┌──────── ESTUDAR HOJE ───────────────────────────────┐   │
-│  │  📌  Virtude Moral (in_progress)   Ética · ★★★     │   │
-│  │      [ Continuar a estudar → ]                     │   │
-│  │  ○   Justiça em Platão (not_started)  Rep. · ★★    │   │
-│  │      [ Iniciar →  ]                                │   │
-│  │  ○   O Bem Supremo (not_started)   Ética · ★★★★   │   │
-│  │      [ Iniciar →  ]                                │   │
-│  │                              [ Ver todos (8) ↓ ]  │   │
-│  └─────────────────────────────────────────────────────┘   │
-│                                                             │
-│  ─── Mapa ──────────────────────────────────────────────── │
+│  ─── Mapa do Domínio ──────────────────────────────────── │
 │                                                             │
 │  ▼ Filosofia Antiga                    ████████░░ 80%       │
 │    ▼ Ética                            ████████░░ 85%       │
-│      ✅  Virtude Moral        ★★★   [ Rever ]              │
+│      ✅  Virtude Moral        ★★★   [ Iniciar ]            │
 │      🔵  Justiça em Platão   ★★    [ Iniciar ]            │
 │      ○   O Bem Supremo       ★★★★  [ Iniciar ]            │
-│    ▼ Metafísica                       ████░░░░░░ 45%       │
-│      ✅  Teoria das Formas   ★★★★  [ Rever ]              │
-│      ○   O Demiurgo          ★★★   [ Iniciar ]            │
-│                                                             │
-│  ▶ Filosofia Medieval                  ████░░░░░░ 40%       │
-│  ▶ Filosofia Moderna                   ██░░░░░░░░ 20%       │
+│      [ + Novo Conceito ]                                   │
+│    ▶ Metafísica               [ + Novo Conceito ]           │
+│    [ + Novo Tópico ]                                       │
+│  ▶ Filosofia Medieval                                       │
+│  [ + Novo Subdomínio ]                                     │
 └─────────────────────────────────────────────────────────────┘
 ```
 
-#### Elementos do Mapa
+#### Elementos da Configuração
 
-- **Secção "Estudar Hoje"** sempre no topo — conceitos recomendados com botão de acção directa
 - **Árvore navegável** — Subdomain colapsável, cada Topic com barra de progresso
-- **Cada Concept** mostra: nome, dificuldade (estrelas), status (ícone), botão de acção contextual:
-  - `not_started` → "Iniciar"
-  - `in_progress` → "Continuar"
-  - `completed` → "Rever"
-- **Skip** — botão discreto para marcar topic/concept como ignorado (não aparece no progresso)
-- **Adicionar** — inline no final de cada nível: `+ Adicionar Subdomain`, `+ Adicionar Concept`, etc.
+- **Cada Concept** mostra: nome, dificuldade (estrelas), status (ícone), botão "Iniciar" → Study Mode
+- **Skip** — botão discreto para marcar topic/concept como ignorado (não conta para progresso)
+- **Adicionar** — inline no final de cada nível: `+ Novo Subdomínio`, `+ Novo Tópico`, `+ Novo Conceito`
+- **Sem secção "Estudar Hoje"** — o estudo parte sempre do Dashboard ou das Trilhas
+
+#### Sidebar: Menu "Configuração"
+
+```
+Sidebar
+├── Dashboard
+├── Biblioteca
+├── Notas
+├── Trilhas
+├── Calendário
+├── Progresso
+└── ⚙ Configuração  ← colapsável
+    ├── Todos os Domínios
+    ├── 🧠 Filosofia          → /domains/1
+    ├── 📜 História           → /domains/2
+    ├── 💰 Economia           → /domains/3
+    └── + Novo Domínio
+```
+
+- Abre automaticamente quando em qualquer rota `domains.*`
+- Domínios listados com ícone/emoji ou bolinha da cor
+- Lista alimentada por Inertia shared data (`configDomains`) — sem query adicional por controller
 
 ---
 
@@ -199,17 +207,23 @@ Esta tela é **limpa e focada** — sem sidebar, sem distrações.
 4. Selecciona a referência que está a usar (opcional) — clica no cartão da obra
 5. Escreve a nota da sessão (área markdown livre)
 6. Expande "Notas anteriores" se quiser rever o que já registou sobre este conceito
-7. Ao terminar: selecciona status final e confirma duração
-8. Clica:
-   - **"Registrar e Ver Próximo"** → guarda e navega para o próximo conceito da fila
-   - **"Registrar e Fechar"** → guarda e volta ao mapa do domínio
+7. Na secção **"Registar Sessão"** (no corpo da página, não em barra fixa):
+   - Selecciona o status final (Em progresso / Concluído)
+   - Confirma a duração (auto do timer, ou edita manualmente)
+   - Clica **"Finalizar sessão de estudo"**
 
 #### O que acontece ao guardar
 
 - Cria `StudySession` (concept, book, duration, date, notes)
 - Actualiza `UserConceptProgress` (status + mastery_score)
 - Se houver nota → cria `Note` vinculada ao concept
+- Redireciona para o **Calendário** com o painel do dia automaticamente aberto (`?day=YYYY-MM-DD`)
 - O streak é automaticamente actualizado
+
+#### O que foi removido
+
+- ~~"Registrar e Próximo"~~ — o próximo conceito é sugerido pelo Dashboard (StudyQueue), não forçado automaticamente
+- ~~Status e Duração na barra fixa de header/footer~~ — esses controlos estão no corpo da página
 
 ---
 
@@ -453,44 +467,65 @@ Página de análise e reflexão — não de acção. O utilizador vem aqui para 
 
 ## Fluxos Transversais
 
+### Fluxo principal: ciclo de estudo completo
+
+```
+Dashboard (StudyQueue)
+  → "Iniciar" / "Continuar" num concept
+  → Study Mode (timer + nota + referência + status/duração no corpo)
+  → "Finalizar sessão de estudo"
+  → Calendário abre com o dia de hoje expandido
+  → Streak actualizado · Note criada automaticamente
+```
+
 ### Fluxo: "Quero começar a estudar algo novo"
 
 ```
-Dashboard → Conhecimento → [Domínio] → "Iniciar" num concept →
-Modo de Estudo → Finalizar → Dashboard com progresso actualizado
+Dashboard → StudyQueue → "Iniciar" num concept → Study Mode → Finalizar
 ```
 
-### Fluxo: "Quero continuar de onde parei"
+### Fluxo: "Quero continuar de onde parei (trilha activa)"
 
 ```
-Dashboard → "Continuar" no primeiro item da secção "Estudar Hoje" →
-Modo de Estudo → Finalizar
+Dashboard → primeiro item da StudyQueue (vem da trilha activa) →
+Study Mode → Finalizar → Calendário com dia aberto
 ```
 
 ### Fluxo: "Quero ver o que estudei hoje"
 
 ```
-Calendário → clicar no dia de hoje → painel de detalhe expande
+Calendário → painel do dia abre automaticamente se vier do Study Mode
+         → ou clicar no dia de hoje manualmente
 ```
 
-### Fluxo: "Quero rever as minhas notas sobre Aristóteles"
+### Fluxo: "Quero organizar o meu plano de estudo"
 
 ```
-Notas → Filtrar por "Filosofia" → Buscar "Aristóteles" → Abrir nota
+Trilhas → "+ Nova Trilha" → adicionar concepts (picker com busca) →
+arrastar para reordenar → "★ Tornar activa" →
+Dashboard mostra a nova fila da trilha activa
 ```
 
-### Fluxo: "Quero adicionar um livro que estou a ler"
+### Fluxo: "Quero configurar a hierarquia de um domínio"
+
+```
+Sidebar → Configuração → [nome do domínio] → /domains/{id}
+  → criar/editar Subdomínio, Tópico, Conceito
+  → definir prioridade, marcar como ignorado
+```
+
+### Fluxo: "Quero rever as minhas notas"
+
+```
+Notas → Filtrar por domínio → clicar na nota → /notes/{id}
+      → link "Retomar estudo" → Study Mode do concept associado
+```
+
+### Fluxo: "Quero adicionar uma obra à biblioteca"
 
 ```
 Biblioteca → "+ Adicionar Obra" → preencher título/autor/capa →
 guardar → vincular a concepts no detalhe do livro (opcional)
-```
-
-### Fluxo: "Quero planear uma sequência de estudo"
-
-```
-Trilhas → "+ Nova Trilha" → dar nome → adicionar concepts →
-reordenar → "Tornar activa" → Dashboard mostra a fila actualizada
 ```
 
 ---
@@ -501,7 +536,7 @@ reordenar → "Tornar activa" → Dashboard mostra a fila actualizada
 |---|---|---|
 | `DomainCard.vue` | Domains/Index | Cartão com ícone, progresso, última sessão |
 | `ConceptRow.vue` | Domains/Show | Linha de concept com status, dificuldade, acção |
-| `StudyQueue.vue` | Dashboard, Domains/Show | Secção "Estudar Hoje" com queue de concepts |
+| `StudyQueue.vue` | Dashboard | Secção "Estudar Hoje" com queue de concepts (alimentada pela trilha activa ou por `in_progress` + `not_started`) |
 | `StudyTimer.vue` | Study/Show | Cronómetro start/stop + campo manual |
 | `BookCard.vue` | Study/Show, Books/Index | Cartão visual com retrato/capa, seleccionável |
 | `CalendarGrid.vue` | StudySessions/Index | Grade de 3 meses com miniaturas |

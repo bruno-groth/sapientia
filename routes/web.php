@@ -4,6 +4,7 @@ use App\Http\Controllers\BookController;
 use App\Http\Controllers\ConceptController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DomainController;
+use App\Http\Controllers\LearningPathController;
 use App\Http\Controllers\NoteController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProgressController;
@@ -53,6 +54,14 @@ Route::middleware('auth')->group(function () {
 
     // ─── Notes ────────────────────────────────────────────────────────────
     Route::resource('notes', NoteController::class);
+
+    // ─── Learning Paths ───────────────────────────────────────────────────────
+    Route::resource('learning-paths', LearningPathController::class)->except(['create', 'edit']);
+    Route::post('learning-paths/{learningPath}/activate', [LearningPathController::class, 'activate'])->name('learning-paths.activate');
+    Route::post('learning-paths/{learningPath}/deactivate', [LearningPathController::class, 'deactivate'])->name('learning-paths.deactivate');
+    Route::post('learning-paths/{learningPath}/concepts', [LearningPathController::class, 'addConcept'])->name('learning-paths.concepts.add');
+    Route::delete('learning-paths/{learningPath}/concepts/{item}', [LearningPathController::class, 'removeConcept'])->name('learning-paths.concepts.remove');
+    Route::put('learning-paths/{learningPath}/reorder', [LearningPathController::class, 'reorder'])->name('learning-paths.reorder');
 
     // ─── Study Sessions (Calendar) ────────────────────────────────────────
     Route::resource('study-sessions', StudySessionController::class)->except(['show']);

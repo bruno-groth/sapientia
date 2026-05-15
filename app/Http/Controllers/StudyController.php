@@ -115,15 +115,9 @@ class StudyController extends Controller
             $progress->save();
         });
 
-        if ($request->boolean('andNext')) {
-            $next = $this->progressService->studyQueue($request->user())->first();
-            if ($next) {
-                return redirect()->route('concepts.study', $next->id)
-                    ->with('success', 'Estudo registrado! Próximo conceito carregado.');
-            }
-        }
+        $date = $validated['date'];
 
-        return redirect()->route('domains.show', $concept->topic->subdomain->domain_id)
+        return redirect()->route('study-sessions.index', ['day' => $date])
             ->with('success', 'Sessão de estudo registrada.');
     }
 }

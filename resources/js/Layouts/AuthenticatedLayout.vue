@@ -7,11 +7,15 @@ import DropdownLink from '@/Components/DropdownLink.vue';
 const page = usePage();
 const user = computed(() => page.props.auth?.user);
 const tenant = computed(() => page.props.tenant);
+const configDomains = computed(() => page.props.configDomains ?? []);
 const sidebarOpen = ref(false);
+const configOpen = ref((() => { try { return route().current('domains.*'); } catch { return false; } })());
 
 const isActive = (routeName) => {
     try { return route().current(routeName); } catch { return false; }
 };
+
+const isConfigActive = computed(() => isActive('domains.*'));
 
 const hasRole = (role) => user.value?.roles?.includes(role);
 const hasPermission = (perm) => user.value?.permissions?.includes(perm);
@@ -68,20 +72,6 @@ const hasModule = (mod) => tenant.value?.modules?.[mod] === true;
                     Dashboard
                 </Link>
 
-                <!-- Domínios do Conhecimento -->
-                <Link
-                    :href="route('domains.index')"
-                    class="group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors"
-                    :class="isActive('domains.*')
-                        ? 'bg-primary/10 text-primary'
-                        : 'text-secondary-300 hover:bg-secondary-800 hover:text-white'"
-                >
-                    <svg class="h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 6.75V15m6-6v8.25m.503 3.498 4.875-2.437c.381-.19.622-.58.622-1.006V4.82c0-.836-.88-1.38-1.628-1.006l-3.869 1.934c-.317.159-.69.159-1.006 0L9.503 3.252a1.125 1.125 0 0 0-1.006 0L3.622 5.689C3.24 5.88 3 6.27 3 6.695V19.18c0 .836.88 1.38 1.628 1.006l3.869-1.934c.317-.159.69-.159 1.006 0l4.994 2.497c.317.158.69.158 1.006 0Z" />
-                    </svg>
-                    Conhecimento
-                </Link>
-
                 <!-- Biblioteca -->
                 <Link
                     :href="route('books.index')"
@@ -105,9 +95,23 @@ const hasModule = (mod) => tenant.value?.modules?.[mod] === true;
                         : 'text-secondary-300 hover:bg-secondary-800 hover:text-white'"
                 >
                     <svg class="h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487 18.549 2.799a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125" />
                     </svg>
                     Notas
+                </Link>
+
+                <!-- Trilhas -->
+                <Link
+                    :href="route('learning-paths.index')"
+                    class="group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors"
+                    :class="isActive('learning-paths.*')
+                        ? 'bg-primary/10 text-primary'
+                        : 'text-secondary-300 hover:bg-secondary-800 hover:text-white'"
+                >
+                    <svg class="h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 4.5h14.25M3 9h9.75M3 13.5h5.25m5.25-.75L17.25 9m0 0L21 12.75M17.25 9v12" />
+                    </svg>
+                    Trilhas
                 </Link>
 
                 <!-- Calendário de Estudos -->
@@ -137,6 +141,77 @@ const hasModule = (mod) => tenant.value?.modules?.[mod] === true;
                     </svg>
                     Progresso
                 </Link>
+
+                <!-- Configuração (collapsible) -->
+                <div>
+                    <button
+                        @click="configOpen = !configOpen"
+                        class="w-full flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors"
+                        :class="isConfigActive
+                            ? 'bg-primary/10 text-primary'
+                            : 'text-secondary-300 hover:bg-secondary-800 hover:text-white'"
+                    >
+                        <svg class="h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.325.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 0 1 1.37.49l1.296 2.247a1.125 1.125 0 0 1-.26 1.431l-1.003.827c-.293.241-.438.613-.43.992a7.723 7.723 0 0 1 0 .255c-.008.378.137.75.43.991l1.004.827c.424.35.534.955.26 1.43l-1.298 2.247a1.125 1.125 0 0 1-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.47 6.47 0 0 1-.22.128c-.331.183-.581.495-.644.869l-.213 1.281c-.09.543-.56.94-1.11.94h-2.594c-.55 0-1.019-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 0 1-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 0 1-1.369-.49l-1.297-2.247a1.125 1.125 0 0 1 .26-1.431l1.004-.827c.292-.24.437-.613.43-.991a6.932 6.932 0 0 1 0-.255c.007-.38-.138-.751-.43-.992l-1.004-.827a1.125 1.125 0 0 1-.26-1.43l1.297-2.247a1.125 1.125 0 0 1 1.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.086.22-.128.332-.183.582-.495.644-.869l.214-1.28Z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
+                        </svg>
+                        <span class="flex-1 text-left">Configuração</span>
+                        <svg
+                            class="h-4 w-4 shrink-0 transition-transform duration-200"
+                            :class="configOpen ? 'rotate-180' : ''"
+                            fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor"
+                        >
+                            <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
+                        </svg>
+                    </button>
+
+                    <!-- Sub-items -->
+                    <div v-show="configOpen || isConfigActive" class="mt-1 ml-4 space-y-0.5 border-l border-secondary-700 pl-3">
+                        <!-- All domains link -->
+                        <Link
+                            :href="route('domains.index')"
+                            class="flex items-center gap-2 rounded-lg px-2 py-2 text-xs font-semibold transition-colors"
+                            :class="route().current('domains.index')
+                                ? 'text-primary bg-primary/5'
+                                : 'text-secondary-400 hover:text-white hover:bg-secondary-800'"
+                        >
+                            <svg class="h-3.5 w-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 0 1 6 3.75h2.25A2.25 2.25 0 0 1 10.5 6v2.25a2.25 2.25 0 0 1-2.25 2.25H6a2.25 2.25 0 0 1-2.25-2.25V6ZM3.75 15.75A2.25 2.25 0 0 1 6 13.5h2.25a2.25 2.25 0 0 1 2.25 2.25V18a2.25 2.25 0 0 1-2.25 2.25H6A2.25 2.25 0 0 1 3.75 18v-2.25ZM13.5 6a2.25 2.25 0 0 1 2.25-2.25H18A2.25 2.25 0 0 1 20.25 6v2.25A2.25 2.25 0 0 1 18 10.5h-2.25a2.25 2.25 0 0 1-2.25-2.25V6ZM13.5 15.75a2.25 2.25 0 0 1 2.25-2.25H18a2.25 2.25 0 0 1 2.25 2.25V18A2.25 2.25 0 0 1 18 20.25h-2.25A2.25 2.25 0 0 1 13.5 18v-2.25Z" />
+                            </svg>
+                            Todos os Domínios
+                        </Link>
+
+                        <!-- Individual domains -->
+                        <Link
+                            v-for="domain in configDomains"
+                            :key="domain.id"
+                            :href="route('domains.show', domain.id)"
+                            class="flex items-center gap-2 rounded-lg px-2 py-1.5 text-xs transition-colors group/domain"
+                            :class="route().current('domains.show', domain.id)
+                                ? 'text-white bg-secondary-700'
+                                : 'text-secondary-400 hover:text-white hover:bg-secondary-800'"
+                        >
+                            <span v-if="domain.icon" class="text-sm leading-none">{{ domain.icon }}</span>
+                            <span
+                                v-else
+                                class="h-3 w-3 rounded-full shrink-0"
+                                :style="{ backgroundColor: domain.color || '#2D7DF6' }"
+                            />
+                            <span class="truncate flex-1">{{ domain.name }}</span>
+                        </Link>
+
+                        <!-- Create new domain -->
+                        <Link
+                            :href="route('domains.create')"
+                            class="flex items-center gap-2 rounded-lg px-2 py-1.5 text-xs text-secondary-500 hover:text-secondary-300 hover:bg-secondary-800 transition-colors"
+                        >
+                            <svg class="h-3 w-3 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="3" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                            </svg>
+                            Novo Domínio
+                        </Link>
+                    </div>
+                </div>
 
                 <!-- Example: module-gated nav item
                 <Link

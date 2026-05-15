@@ -52,7 +52,6 @@ class DomainController extends Controller
 
         return Inertia::render('Knowledge/Domains/Show', [
             'domain' => $domain,
-            'studyQueue' => $this->progressService->studyQueue($user, $domain->id),
         ]);
     }
 

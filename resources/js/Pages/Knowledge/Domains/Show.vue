@@ -2,7 +2,6 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import { Head, Link, useForm, router } from '@inertiajs/vue3';
 import { ref } from 'vue';
-import StudyQueue from '@/Components/Knowledge/StudyQueue.vue';
 import ConceptRow from '@/Components/Knowledge/ConceptRow.vue';
 import ProgressBar from '@/Components/UI/ProgressBar.vue';
 
@@ -10,10 +9,6 @@ const props = defineProps({
     domain: {
         type: Object,
         required: true,
-    },
-    studyQueue: {
-        type: Array,
-        default: () => [],
     },
 });
 
@@ -138,11 +133,6 @@ const deleteConcept = (concept) => {
         </template>
 
         <div class="space-y-8 p-6 pb-20">
-            <!-- Study Queue Section -->
-            <div v-if="studyQueue.length > 0" class="max-w-4xl">
-                <StudyQueue :queue="studyQueue" />
-            </div>
-
             <!-- Knowledge tree -->
             <div class="max-w-4xl space-y-6">
                 <div class="flex items-center justify-between">

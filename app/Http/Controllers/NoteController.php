@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Domain;
 use App\Models\Note;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -18,7 +20,7 @@ class NoteController extends Controller
             ->orderByDesc('created_at')
             ->paginate(20);
 
-        $domains = \App\Models\Domain::where('is_active', true)
+        $domains = Domain::where('is_active', true)
             ->where('tenant_id', $request->user()->tenant_id)
             ->orderBy('name')
             ->get(['id', 'name', 'color']);
@@ -34,7 +36,7 @@ class NoteController extends Controller
         $this->authorize('create', Note::class);
 
         return Inertia::render('Notes/Create', [
-            'domains' => \App\Models\Domain::where('is_active', true)->get(),
+            'domains' => Domain::where('is_active', true)->get(['id', 'name', 'color']),
         ]);
     }
 
@@ -69,27 +71,42 @@ class NoteController extends Controller
         ]);
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(string $id)
+    public function edit(Note $note): Response
     {
-        //
+        $this->authorize('update', $note);
+
+        $note->load(['domain', 'concept']);
+
+        return Inertia::render('Notes/Edit', [
+            'note' => $note,
+            'domains' => Domain::where('is_active', true)->get(['id', 'name', 'color']),
+        ]);
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
+    public function update(Request $request, Note $note): RedirectResponse
     {
-        //
+        $this->authorize('update', $note);
+
+        $validated = $request->validate([
+            'domain_id' => 'nullable|exists:domains,id',
+            'title' => 'nullable|string|max:255',
+            'content' => 'required|string',
+            'tags' => 'nullable|array',
+        ]);
+
+        $note->update($validated);
+
+        return redirect()->route('notes.show', $note)
+            ->with('success', 'Nota atualizada.');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
+    public function destroy(Note $note): RedirectResponse
     {
-        //
+        $this->authorize('delete', $note);
+
+        $note->delete();
+
+        return redirect()->route('notes.index')
+            ->with('success', 'Nota removida.');
     }
 }

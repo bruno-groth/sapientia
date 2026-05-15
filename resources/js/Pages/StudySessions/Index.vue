@@ -3,8 +3,8 @@ import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue'
 import FlashMessages from '@/Components/UI/FlashMessages.vue'
 import CalendarGrid from '@/Components/StudySessions/CalendarGrid.vue'
 import WeekBar from '@/Components/UI/WeekBar.vue'
-import { Head, Link, router } from '@inertiajs/vue3'
-import { computed, ref } from 'vue'
+import { Head, Link, router, usePage } from '@inertiajs/vue3'
+import { computed, ref, onMounted } from 'vue'
 
 const props = defineProps({
     month:         String,   // 'YYYY-MM' (central month)
@@ -40,6 +40,17 @@ const selectedDay = ref(null)
 function selectDay(data) {
     selectedDay.value = data
 }
+
+// Auto-open the day panel when redirected from Study Mode with ?day=
+onMounted(() => {
+    const urlParams = new URLSearchParams(window.location.search)
+    const dayParam = urlParams.get('day')
+    if (dayParam && props.sessionsByDay[dayParam]) {
+        const sessions = props.sessionsByDay[dayParam]
+        const [, , day] = dayParam.split('-').map(Number)
+        selectDay({ date: dayParam, day, sessions })
+    }
+})
 
 function totalMinutes(sessions) {
     return sessions.reduce((s, x) => s + (x.duration_minutes ?? 0), 0)

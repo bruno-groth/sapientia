@@ -1,5 +1,5 @@
 <script setup>
-import { Head, Link, useForm, router } from '@inertiajs/vue3';
+import { Head, Link, useForm } from '@inertiajs/vue3';
 import { ref, computed } from 'vue';
 import StudyTimer from '@/Components/Knowledge/StudyTimer.vue';
 import BookCard from '@/Components/Books/BookCard.vue';
@@ -37,8 +37,8 @@ const selectBook = (book) => {
     form.book_id = form.book_id === book.id ? null : book.id;
 };
 
-const submit = (andNext = false) => {
-    form.transform(data => ({ ...data, duration_minutes: finalDuration.value, andNext }))
+const submit = () => {
+    form.transform(data => ({ ...data, duration_minutes: finalDuration.value }))
         .post(route('concepts.store-session', props.concept.id));
 };
 
@@ -68,30 +68,13 @@ const showPreviousNotes = ref(false);
                     <h1 class="text-lg font-black text-gray-900 leading-tight">{{ concept.name }}</h1>
                 </div>
             </div>
-
-            <div class="flex items-center gap-4">
-                <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full bg-gray-50 border border-gray-100">
-                    <span class="text-xs font-bold text-gray-500 uppercase tracking-tighter">Status:</span>
-                    <select v-model="form.status" class="bg-transparent border-none text-xs font-bold text-primary focus:ring-0 p-0 pr-8">
-                        <option value="not_started">Não iniciado</option>
-                        <option value="in_progress">Em progresso</option>
-                        <option value="completed">Concluído</option>
-                    </select>
-                </div>
-                <button
-                    @click="submit()"
-                    class="rounded-xl bg-primary px-6 py-2.5 text-sm font-bold text-white hover:bg-blue-600 shadow-md transition-all"
-                >
-                    Finalizar Estudo
-                </button>
-            </div>
         </header>
 
         <main class="flex-1 overflow-y-auto p-6 lg:p-12">
             <div class="mx-auto max-w-4xl grid grid-cols-1 lg:grid-cols-5 gap-12">
-                
+
                 <!-- Left: Timer & Notes -->
-                <div class="lg:col-span-3 space-y-12">
+                <div class="lg:col-span-3 space-y-10">
                     <!-- Timer Section -->
                     <div class="flex flex-col items-center">
                         <StudyTimer v-model:seconds="seconds" />
@@ -113,13 +96,60 @@ const showPreviousNotes = ref(false);
                         ></textarea>
                     </div>
 
+                    <!-- Status + Duration + Submit -->
+                    <div class="rounded-2xl bg-white border border-gray-100 shadow-sm p-6 space-y-5">
+                        <h3 class="text-xs font-black uppercase tracking-widest text-gray-400">Registar Sessão</h3>
+
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="space-y-1.5">
+                                <label class="text-xs font-bold text-gray-500 uppercase tracking-wide">Status</label>
+                                <select
+                                    v-model="form.status"
+                                    class="w-full rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-bold text-gray-700 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                                >
+                                    <option value="not_started">Não iniciado</option>
+                                    <option value="in_progress">Em progresso</option>
+                                    <option value="completed">Concluído</option>
+                                </select>
+                            </div>
+
+                            <div class="space-y-1.5">
+                                <label class="text-xs font-bold text-gray-500 uppercase tracking-wide">
+                                    Duração <span class="normal-case font-normal text-gray-300">(timer: {{ durationMinutes }}min)</span>
+                                </label>
+                                <div class="flex items-center gap-2">
+                                    <input
+                                        v-model="manualDuration"
+                                        type="number"
+                                        min="1"
+                                        :placeholder="durationMinutes"
+                                        class="w-full rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-bold text-gray-700 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                                    />
+                                    <span class="text-xs text-gray-400 flex-shrink-0">min</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button
+                            @click="submit"
+                            :disabled="form.processing"
+                            class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-6 py-3 text-sm font-bold text-white hover:bg-blue-600 shadow-md transition-all disabled:opacity-60"
+                        >
+                            <svg v-if="form.processing" class="h-4 w-4 animate-spin" fill="none" viewBox="0 0 24 24">
+                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
+                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
+                            </svg>
+                            Finalizar sessão de estudo
+                        </button>
+                    </div>
+
                     <!-- Previous Notes -->
                     <div v-if="previousNotes.length > 0" class="space-y-4">
                         <button
                             @click="showPreviousNotes = !showPreviousNotes"
                             class="flex items-center gap-2 text-xs font-black uppercase tracking-widest text-gray-400 hover:text-primary transition-colors"
                         >
-                            <span>Notas Anteriores</span>
+                            <span>Notas Anteriores ({{ previousNotes.length }})</span>
                             <svg :class="['h-4 w-4 transition-transform', showPreviousNotes ? 'rotate-90' : '']" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
                             </svg>
@@ -138,7 +168,7 @@ const showPreviousNotes = ref(false);
                 <div class="lg:col-span-2 space-y-8">
                     <div class="space-y-4">
                         <h3 class="text-xs font-black uppercase tracking-widest text-gray-400">Referência / Obra</h3>
-                        
+
                         <div v-if="books.length === 0" class="rounded-2xl border-2 border-dashed border-gray-100 p-8 text-center">
                             <p class="text-xs text-gray-400 italic mb-4">Nenhum livro vinculado a este conceito.</p>
                             <Link :href="route('books.create')" class="text-xs font-bold text-primary hover:underline">+ Adicionar Livro</Link>
@@ -159,7 +189,7 @@ const showPreviousNotes = ref(false);
                     <div class="rounded-2xl bg-amber-50 p-6 border border-amber-100">
                         <h4 class="text-xs font-black uppercase tracking-widest text-amber-700 mb-2">Dica de Estudo</h4>
                         <p class="text-xs text-amber-800 leading-relaxed">
-                            Procure conectar este conceito com outros que já conhece. 
+                            Procure conectar este conceito com outros que já conhece.
                             A virtude da sapientia nasce da relação entre as partes.
                         </p>
                     </div>
@@ -167,41 +197,5 @@ const showPreviousNotes = ref(false);
 
             </div>
         </main>
-
-        <!-- Footer Actions -->
-        <footer class="bg-white border-t border-gray-100 p-4 sticky bottom-0 z-20">
-            <div class="mx-auto max-w-4xl flex flex-wrap items-center justify-between gap-4">
-                <div class="flex items-center gap-2 text-sm text-gray-500">
-                    <span class="text-xs font-bold uppercase tracking-wider text-gray-400">Duração:</span>
-                    <input
-                        v-model="manualDuration"
-                        type="number"
-                        min="1"
-                        :placeholder="durationMinutes"
-                        class="w-16 rounded-lg border border-gray-200 px-2 py-1 text-center text-sm font-bold text-gray-700 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
-                    />
-                    <span class="text-xs text-gray-400">min <span class="text-gray-300">(timer: {{ durationMinutes }}min)</span></span>
-                </div>
-                <div class="flex items-center gap-3">
-                    <button
-                        @click="submit(false)"
-                        :disabled="form.processing"
-                        class="inline-flex items-center gap-2 rounded-xl border-2 border-primary px-6 py-2.5 text-sm font-bold text-primary hover:bg-primary hover:text-white transition-all shadow-sm"
-                    >
-                        Registrar e Fechar
-                    </button>
-                    <button
-                        @click="submit(true)"
-                        :disabled="form.processing"
-                        class="inline-flex items-center gap-2 rounded-xl bg-primary px-6 py-2.5 text-sm font-bold text-white hover:bg-blue-600 shadow-md transition-all"
-                    >
-                        Registrar e Próximo
-                        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="3" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
-                        </svg>
-                    </button>
-                </div>
-            </div>
-        </footer>
     </div>
 </template>
